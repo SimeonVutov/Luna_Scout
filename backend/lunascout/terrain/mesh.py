@@ -161,7 +161,9 @@ def _trace_ray(
         if stop <= start:
             continue
 
-        # When layers overlap, let the highest-resolution grid own that interval.
+        # When layers overlap, let the highest-resolution grid own that interval. Where it has no
+        # data for the section, such as the empty sides of a reprojected tile, the next coarser grid
+        # that covers the section answers instead. Only a section no grid can answer is unknown.
         midpoint = (start + stop) / 2
         section_status = UNKNOWN
         hit_fraction = np.nan
@@ -179,7 +181,8 @@ def _trace_ray(
                     start,
                     stop,
                 )
-                break
+                if section_status != UNKNOWN:
+                    break
 
         # Sections are visited in order along the ray, so the first blocking
         # section contains the first terrain hit.
@@ -354,15 +357,26 @@ def _horizon_elevation(
     for crossing in range(_MAX_PROFILE_CROSSINGS):
         point_east = start_east + distance_m * step_east
         point_north = start_north + distance_m * step_north
-        level = _owning_level(depths, geometry, point_east, point_north)
-        if level < 0:
+        owner = _owning_level(depths, geometry, point_east, point_north, len(depths))
+        if owner < 0:
             # The profile left every grid before the envelope proved it finished.
             return best_elevation, False
 
-        left, bottom, spacing = geometry[level]
+        # The finest grid sets the step; if it has no data here, a coarser grid that covers the
+        # point supplies the height.
+        left, bottom, spacing = geometry[owner]
         grid_east = (point_east - left) / spacing
         grid_north = (point_north - bottom) / spacing
-        inverse_depth = interpolate_depth(depths[level], grid_east, grid_north)
+        inverse_depth = np.nan
+        level = owner
+        while level >= 0:
+            level_left, level_bottom, level_spacing = geometry[level]
+            inverse_depth = interpolate_depth(
+                depths[level], (point_east - level_left) / level_spacing, (point_north - level_bottom) / level_spacing
+            )
+            if np.isfinite(inverse_depth):
+                break
+            level = _owning_level(depths, geometry, point_east, point_north, level)
         if np.isfinite(inverse_depth):
             elevation = _elevation_from_receiver(
                 origin_m, up, point_east, point_north, 1 / inverse_depth
@@ -392,10 +406,13 @@ def _horizon_elevation(
 
 @njit(inline="always")
 def _owning_level(
-    depths: tuple[FloatArray, ...], geometry: FloatArray, point_east: float, point_north: float
+    depths: tuple[FloatArray, ...], geometry: FloatArray, point_east: float, point_north: float, above: int
 ) -> int:
-    """Finest grid whose node box contains the projected point, or −1."""
-    for level in range(len(depths) - 1, -1, -1):
+    """Finest grid coarser than level `above` whose node box contains the projected point, or −1.
+
+    Pass `len(depths)` to search every grid; pass a level to find the next coarser one.
+    """
+    for level in range(above - 1, -1, -1):
         left, bottom, spacing = geometry[level]
         rows, columns = depths[level].shape
         inside_east = left <= point_east <= left + spacing * (columns - 1)

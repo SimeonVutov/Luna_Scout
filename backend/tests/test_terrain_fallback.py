@@ -1,0 +1,65 @@
+"""Where a fine terrain grid has no data, the coarser grid under it answers instead.
+
+A 5 m LOLA tile reprojected onto the south-polar grid leaves empty cells along its sides, where the
+80 m grid still has real heights. A ray or horizon crossing those cells must not become unknown.
+"""
+
+import numpy as np
+
+from lunascout.simulation.frames import MOON_RADIUS_M
+from lunascout.terrain import mesh
+from lunascout.terrain.horizon import build_horizons
+from lunascout.terrain.model import Terrain, TerrainSource
+
+
+def _level(name: str, spacing_m: float, half_width_m: float, height_at):
+    """A gnomonic grid around the pole: its reciprocal depths, source record and geometry row."""
+    offsets = np.arange(-half_width_m, half_width_m + spacing_m, spacing_m)
+    east, north = np.meshgrid(offsets, offsets)
+    heights = height_at(east, north)
+    # Reciprocal gnomonic depth: D = √(1 + (E/R)² + (N/R)²)/(R + h), with NaN where there is no data.
+    #   E, N - Projected node coordinates, in metres; R (MOON_RADIUS_M) - Datum radius;
+    #   h (heights) - Radial height above the datum, in metres.
+    depths = np.sqrt(1 + (east / MOON_RADIUS_M) ** 2 + (north / MOON_RADIUS_M) ** 2) / (MOON_RADIUS_M + heights)
+    bounds = (offsets[0], offsets[0], offsets[-1], offsets[-1])
+    source = TerrainSource(name, "0" * 64, spacing_m, bounds)
+    return np.ascontiguousarray(depths), source, [offsets[0], offsets[0], spacing_m]
+
+
+# The coarse grid reaches past the 7.5 km terrain envelope: a level ray leaves it after about 160 km.
+_COARSE_SPACING_M = 2_000.0
+_COARSE_HALF_WIDTH_M = 200_000.0
+
+
+def _terrain_with_a_gap_in_the_fine_grid() -> Terrain:
+    """A flat coarse grid with a flat 10 m grid over its middle that is empty for east > 200 m."""
+    coarse = _level("coarse", _COARSE_SPACING_M, _COARSE_HALF_WIDTH_M, lambda east, north: np.zeros_like(east))
+    fine = _level("fine", 10.0, 1_000.0, lambda east, north: np.where(east > 200, np.nan, 0.0))
+    levels = [coarse, fine]  # ordered from the coarsest grid to the finest
+    return Terrain(
+        tuple(level[1] for level in levels), tuple(level[0] for level in levels), np.array([level[2] for level in levels])
+    )
+
+
+_POLE_OBSERVER = np.array([[0.0, 0.0, -(MOON_RADIUS_M + 2.0)]])
+
+
+def test_a_ray_over_empty_fine_cells_is_judged_by_the_coarse_grid():
+    toward_east = np.array([[[0.0, 1.0, 0.0]]])
+    statuses, _ = _terrain_with_a_gap_in_the_fine_grid().trace_hits(_POLE_OBSERVER, toward_east)
+
+    assert statuses[0, 0] == mesh.CLEAR
+
+
+def test_a_horizon_over_empty_fine_cells_is_complete():
+    horizon = build_horizons(_terrain_with_a_gap_in_the_fine_grid(), _POLE_OBSERVER)
+
+    assert horizon.complete.all()
+
+
+def test_a_ray_with_no_data_in_any_grid_stays_unknown():
+    coarse = _level("coarse", _COARSE_SPACING_M, _COARSE_HALF_WIDTH_M, lambda east, north: np.where(east > 200, np.nan, 0.0))
+    terrain = Terrain((coarse[1],), (coarse[0],), np.array([coarse[2]]))
+    statuses, _ = terrain.trace_hits(_POLE_OBSERVER, np.array([[[0.0, 1.0, 0.0]]]))
+
+    assert statuses[0, 0] == mesh.UNKNOWN
