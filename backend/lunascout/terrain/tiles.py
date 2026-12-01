@@ -9,6 +9,7 @@ through `terrain.model`, never against tiles.
 """
 
 import hashlib
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -94,6 +95,10 @@ def sample_tile(data_dir: Path, level: int, row: int, column: int) -> Float32Arr
     return heights
 
 
+# Free space on the data disk below which new tiles are no longer saved.
+MIN_FREE_BYTES_TO_SAVE = 5 * 1024**3
+
+
 def load_tile(data_dir: Path, level: int, row: int, column: int) -> bytes:
     """One tile as little-endian float32 bytes, row by row, saved for the next request."""
     path = _cache_dir(data_dir) / str(level) / str(row) / f"{column}.f32"
@@ -101,6 +106,11 @@ def load_tile(data_dir: Path, level: int, row: int, column: int) -> bytes:
         return path.read_bytes()
 
     payload = sample_tile(data_dir, level, row, column).astype("<f4").tobytes()
+    # Visitors mostly look at the same places, so saved tiles are reused; but there are millions
+    # of possible tiles, so saving stops before the disk fills, and later tiles are only served.
+    if shutil.disk_usage(data_dir).free < MIN_FREE_BYTES_TO_SAVE:
+        return payload
+
     path.parent.mkdir(parents=True, exist_ok=True)
     staging = path.with_suffix(f".{hashlib.sha256(payload).hexdigest()[:12]}.part")
     staging.write_bytes(payload)
