@@ -3,24 +3,51 @@ import type { Site, SiteSpec } from "../../api/types";
 
 const storageKey = "lunascout.sites.v1";
 
+/**
+ * Sites kept in memory when the browser refuses storage (a private window, blocked site data).
+ * They last until the page is closed.
+ */
+let unsavedSites: Site[] | null = null;
+
+function isSite(site: unknown): site is Site {
+  const candidate = site as Partial<Site> | null;
+  return !!candidate && typeof candidate.id === "string" && typeof candidate.name === "string" &&
+    Number.isFinite(candidate.latitude_deg) && Math.abs(candidate.latitude_deg!) <= 90 &&
+    Number.isFinite(candidate.longitude_deg) && Math.abs(candidate.longitude_deg!) <= 180 &&
+    Number.isSafeInteger(candidate.radius_m) && candidate.radius_m! > 0;
+}
+
+/** The saved sites. Unreadable entries are skipped, so one damaged site never hides the rest. */
 function readSavedSites(): Site[] {
-  const content = localStorage.getItem(storageKey);
+  if (unsavedSites) return unsavedSites;
+
+  let content: string | null;
+  try {
+    content = localStorage.getItem(storageKey);
+  } catch {
+    unsavedSites = [];
+    return unsavedSites;
+  }
   if (!content) return [];
 
-  const parsed: unknown = JSON.parse(content);
-  if (!Array.isArray(parsed) || !parsed.every((site) =>
-    site && typeof site.id === "string" && typeof site.name === "string" &&
-    Number.isFinite(site.latitude_deg) && Math.abs(site.latitude_deg) <= 90 &&
-    Number.isFinite(site.longitude_deg) && Math.abs(site.longitude_deg) <= 180 &&
-    Number.isSafeInteger(site.radius_m) && site.radius_m > 0
-  )) {
-    throw new Error("The site catalog saved in this browser could not be read.");
+  try {
+    const parsed: unknown = JSON.parse(content);
+    return Array.isArray(parsed) ? parsed.filter(isSite) : [];
+  } catch {
+    return [];
   }
-  return parsed;
 }
 
 function writeSavedSites(sites: Site[]) {
-  localStorage.setItem(storageKey, JSON.stringify(sites));
+  if (unsavedSites) {
+    unsavedSites = sites;
+    return;
+  }
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(sites));
+  } catch {
+    unsavedSites = sites;
+  }
 }
 
 const browserCatalog = {
