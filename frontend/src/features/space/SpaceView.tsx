@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ControlsHint } from "./ControlsHint";
 import type { RayFan, RunStatus, ChosenOptions, Site, SiteContext, SiteMap, SunlightGrid, TimeRange } from "../../api/types";
-import { bestSpotCanvas, contextCanvas, earthCanvas, sunlightCanvas } from "../globe/sunlightOverlay";
+import { bestSpotCanvas, contextCanvas, earthCanvas, sunlightCanvas } from "../results/gridCanvas";
 import { hasEarthShare } from "../results/bestSpotColors";
 import { LayerLegend } from "../results/LayerLegend";
 import { LayerPicker } from "../results/LayerPicker";
