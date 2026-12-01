@@ -102,7 +102,9 @@ def science_router(data_dir: Path, queue: RunQueue, public: PublicMode = PublicM
             # A run that already exists, or whose every sample earlier runs computed, needs at most
             # seconds of work, so it never counts against the busy limit.
             known = queue.lookup(plan)
-            covered = known.run is not None or known.reusable_samples >= known.total_samples
+            # A paused or failed run starts again when asked for, so it takes a place in the queue.
+            stopped = known.run is not None and known.run.stage in ("paused", "failed")
+            covered = (known.run is not None and not stopped) or known.reusable_samples >= known.total_samples
             public.check_run(spec, None if covered else queue.unfinished_count())
             return queue.submit(plan, spec.priority_utc, session=spec.session)
         except ValueError as exc:
@@ -134,6 +136,10 @@ def science_router(data_dir: Path, queue: RunQueue, public: PublicMode = PublicM
     @router.post("/runs/{run_id}/resume")
     def resume_run(run_id: RunId, session: Session = None) -> RunStatus:
         """Want the run again, and continue it from where it stopped."""
+        current = found(queue.status(run_id))
+        # A stopped run that starts again takes a place in the queue, like a new one.
+        if current.stage in ("paused", "failed") and not current.background:
+            public.check_queue(queue.unfinished_count())
         return found(queue.resume(run_id, session_of(session)))
 
     @router.get("/runs")

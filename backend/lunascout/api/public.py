@@ -75,7 +75,12 @@ class PublicMode:
         self.check_grid(spec.site.radius_m, spec.grid_spacing_m, spec.solar_disk_samples)
 
         # A run that already exists is only reused, which costs nothing, so it is never refused.
-        if unfinished_runs is not None and unfinished_runs >= self.max_unfinished_runs:
+        if unfinished_runs is not None:
+            self.check_queue(unfinished_runs)
+
+    def check_queue(self, unfinished_runs: int) -> None:
+        """Refuse to add a run to the work when visitors' runs already fill the queue."""
+        if self.enabled and unfinished_runs >= self.max_unfinished_runs:
             raise HTTPException(429, "The server is busy with other simulations. Try again in a few minutes.")
 
 

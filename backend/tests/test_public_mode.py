@@ -1,6 +1,7 @@
 """The public server's limits: run size, busy queue, and how fast one visitor may ask."""
 
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
@@ -102,3 +103,38 @@ def test_every_server_refuses_a_site_larger_than_the_maximum_radius():
     SiteSpec(name="t", latitude_deg=-89.5, longitude_deg=10, radius_m=500)
     with pytest.raises(ValidationError):
         SiteSpec(name="t", latitude_deg=-89.5, longitude_deg=10, radius_m=501)
+
+
+def test_resuming_a_paused_run_cannot_push_the_queue_past_its_limit(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from lunascout.api.main import create_app
+
+    raw = Path(__file__).resolve().parents[2] / "DATA" / "raw"
+    if not (raw / "terrain").is_dir():
+        pytest.skip("The NASA inputs in DATA/raw are required.")
+    (tmp_path / "raw").symlink_to(raw)
+
+    monkeypatch.setenv("LUNASCOUT_PUBLIC_MODE", "1")
+    site = {"name": "t", "latitude_deg": -85.9948, "longitude_deg": -0.2358, "radius_m": 100}
+
+    def request(client, day: int, session: str):
+        return client.post("/api/runs", json={
+            "site": site, "start_utc": f"2026-12-{day:02d}T00:00:00Z", "end_utc": f"2026-12-{day + 1:02d}T00:00:00Z",
+            "session": session,
+        })
+
+    with TestClient(create_app(tmp_path)) as client:
+        limit = PublicMode(enabled=True).max_unfinished_runs
+        first = request(client, 1, "visitor-0001").json()["run_id"]
+        for day in range(2, limit + 1):
+            assert request(client, day, f"visitor-{day:04d}").status_code == 202
+
+        # A pause frees a place, which a new run takes.
+        client.post(f"/api/runs/{first}/pause?session=visitor-0001")
+        assert request(client, 25, "visitor-0025").status_code == 202
+
+        # Starting the paused run again, by anyone and either way, now waits for a free place.
+        assert client.post(f"/api/runs/{first}/resume?session=visitor-0001").status_code == 429
+        assert client.post(f"/api/runs/{first}/resume?session=stranger-123").status_code == 429
+        assert request(client, 1, "stranger-456").status_code == 429
