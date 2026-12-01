@@ -5,6 +5,7 @@ A 5 m LOLA tile reprojected onto the south-polar grid leaves empty cells along i
 """
 
 import numpy as np
+import pytest
 
 from lunascout.science_cli import _has_unresolved_results
 from lunascout.simulation.frames import MOON_RADIUS_M
@@ -66,6 +67,21 @@ def test_a_ray_with_no_data_in_any_grid_stays_unknown():
     assert statuses[0, 0] == mesh.UNKNOWN
 
 
+def test_the_ground_under_empty_fine_cells_comes_from_the_coarse_grid():
+    terrain = _terrain_with_a_gap_in_the_fine_grid()
+
+    def ground_at(east_m: float):
+        # Unit direction of a projected south-polar gnomonic point: u ∝ (N/R, E/R, −1)
+        direction = np.array([0.0, east_m / MOON_RADIUS_M, -1.0])
+        return terrain.surface_at(direction / np.linalg.norm(direction))
+
+    for east_m in (100.0, 500.0, 50_000.0):  # fine data, empty fine cells, beyond the fine grid
+        ground = ground_at(east_m)
+        assert ground is not None
+        # Flat terrain: the datum, apart from the small sag of a 2 km triangle under the sphere.
+        assert np.linalg.norm(ground.position_m) - MOON_RADIUS_M == pytest.approx(0.0, abs=1.0)
+
+
 def test_a_terrain_knows_whether_any_of_its_grids_has_empty_cells():
     flat = _level("flat", _COARSE_SPACING_M, _COARSE_HALF_WIDTH_M, lambda east, north: np.zeros_like(east))
 
@@ -86,6 +102,16 @@ def test_a_run_is_out_of_date_only_when_a_saved_frame_leaves_a_point_uncertain(t
     assert not _has_unresolved_results(tmp_path / "resolved")
     assert _has_unresolved_results(tmp_path / "uncertain")
     assert not _has_unresolved_results(tmp_path / "never-computed")
+
+
+def test_a_run_is_out_of_date_when_a_point_inside_the_site_had_no_ground(tmp_path):
+    folder = tmp_path / "no-ground" / "snapshots"
+    folder.mkdir(parents=True)
+    nothing = np.array([[np.nan, np.nan]])
+    np.savez(folder / "0.npz", inside_site=np.array([[False, True]]), height_m=nothing,
+             visible_sun_fraction_lower=nothing, visible_sun_fraction_upper=nothing)
+
+    assert _has_unresolved_results(tmp_path / "no-ground")
 
 
 def test_horizon_maps_are_found_by_site_and_the_unlabelled_ones_apart(tmp_path):

@@ -123,7 +123,9 @@ class Terrain:
                 + north_depth_slope * north_fraction
             )
             if not np.isfinite(inverse_depth):
-                return None
+                # An empty cell of a fine grid, such as the side of a reprojected tile: the next
+                # coarser grid answers instead.
+                continue
 
             # Radial intersection: x = u/(−u_z D)
             #   x (position) - Terrain position, Moon-fixed metres.

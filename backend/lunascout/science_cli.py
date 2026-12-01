@@ -335,9 +335,13 @@ def _has_unresolved_results(run_directory: Path) -> bool:
 
     An unresolved ray counts only towards the upper bound, so the two bounds differ exactly where
     one occurred. The bounds cover every grid point; the rays saved for the 3D view only a few.
+    A point inside the site with no ground height was computed before the ground lookup used the
+    coarser grids, and its bounds are both NaN, so it is checked separately.
     """
     for frame in sorted((run_directory / "snapshots").glob("*.npz")):
         with np.load(frame) as saved:
+            if "height_m" in saved.files and np.isnan(saved["height_m"][saved["inside_site"]]).any():
+                return True
             for quantity in ("visible_sun_fraction", "earth_visible_fraction"):
                 lower, upper = f"{quantity}_lower", f"{quantity}_upper"
                 # Points outside the site are NaN in both, and NaN > NaN is false.
