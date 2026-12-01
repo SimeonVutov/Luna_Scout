@@ -16,7 +16,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from ..ephemeris.states import Correction
-from ..terrain.horizon import saved_point_count, site_label
+from ..terrain.horizon import saved_point_count
 from .metrics import PeriodSummary, Reading
 from .performance import load_model
 from .progress import ProgressState, RunProgress, StageKey, estimate, shared_remaining
@@ -314,12 +314,9 @@ class RunQueue:
 
     def _seconds_to_compute(self, plan: RunPlan, reusable: int) -> float:
         """How long a run with `reusable` samples already known should take, alone on the worker."""
-        site = plan.site
         _, seconds = estimate(
             plan, completed_samples=reusable, reused_samples=reusable, state=ProgressState(), model=self._model(),
-            saved_horizon_points=saved_point_count(
-                self.directory.parent / "cache" / "horizons", site_label(site.latitude_deg, site.longitude_deg)
-            ),
+            saved_horizon_points=self._saved_horizon_points(plan),
             now_ns=time_ns(),
         )
         return round(seconds, 1)
@@ -1018,17 +1015,21 @@ class RunQueue:
         reused = db.execute(
             "SELECT COALESCE(SUM(samples), 0) FROM reused_samples WHERE run_id = ?", (row["run_id"],)
         ).fetchone()[0]
-        site = plan.site
         return estimate(
             plan,
             completed_samples=row["completed_samples"],
             reused_samples=int(reused),
             state=ProgressState.from_dict(json.loads(row["progress"] or "{}")),
             model=self._model(),
-            saved_horizon_points=saved_point_count(
-                self.directory.parent / "cache" / "horizons", site_label(site.latitude_deg, site.longitude_deg)
-            ),
+            saved_horizon_points=self._saved_horizon_points(plan),
             now_ns=time_ns(),
+        )
+
+    def _saved_horizon_points(self, plan: RunPlan) -> int:
+        site = plan.site
+        return saved_point_count(
+            self.directory.parent / "cache" / "horizons", site.latitude_deg, site.longitude_deg,
+            plan.settings.grid_spacing_m, site.radius_m,
         )
 
     def _model(self):

@@ -30,7 +30,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 from numpy.typing import NDArray
 
-from ..simulation.frames import FloatArray
+from ..simulation.frames import MOON_RADIUS_M, FloatArray, local_axes
 from . import mesh
 from .model import Terrain
 
@@ -125,27 +125,63 @@ def purge_horizons(cache_dir: Path, label: str) -> int:
     return len(found)
 
 
-def saved_point_count(cache_dir: Path, label: str) -> int:
-    """How many points of a site centre already have a horizon saved. Reads each map once per change."""
-    total = 0
+def saved_point_count(
+    cache_dir: Path, latitude_deg: float, longitude_deg: float, spacing_m: float, radius_m: float
+) -> int:
+    """How many grid points of a site already have a horizon saved. Reads each map once per change.
+
+    Only points of this site's own grid count: a map saved for a coarser grid or a smaller
+    site at the same centre covers just the points the two grids share.
+    Limitation: receivers are matched by ground position, so a run with a different instrument
+    height counts as covered until the worker reports the exact number.
+    """
+    label = site_label(latitude_deg, longitude_deg)
+    east, north, up = local_axes(latitude_deg, longitude_deg)
+    covered: set[tuple[int, int]] = set()
     for path in cache_dir.glob("*.npz"):
         try:
             details = path.stat()
         except OSError:
             continue
-        saved_label, count = _map_summary(path, details.st_mtime_ns, details.st_size)
-        if saved_label == label:
-            total += count
-    return total
+        saved_label, origins_m = _map_summary(path, details.st_mtime_ns, details.st_size)
+        if saved_label != label or not len(origins_m):
+            continue
+        cells = _local_offsets_m(origins_m, east, north, up) / spacing_m
+        nearest = np.round(cells)
+        on_grid = np.all(np.abs(cells - nearest) < _GRID_MATCH_CELLS, axis=1)
+        inside = np.hypot(nearest[:, 0], nearest[:, 1]) * spacing_m <= radius_m
+        covered.update(map(tuple, nearest[on_grid & inside].astype(np.int64).tolist()))
+    return len(covered)
+
+
+# A saved receiver belongs to a grid point when it lies within this share of a cell of it.
+_GRID_MATCH_CELLS = 0.01
+
+
+def _local_offsets_m(origins_m: FloatArray, east: FloatArray, north: FloatArray, up: FloatArray) -> FloatArray:
+    """East and north ground offsets of receivers from a site centre: the inverse of `site_directions`.
+
+    Inverse spherical exponential map: θ = atan2(‖v‖, r·u₀); (E, N) = R·(θ/sin θ)·(v·e, v·n)
+      r - Unit radial direction of a receiver; v = r − (r·u₀)u₀ - its part along the ground.
+      u₀, e, n (up, east, north) - Unit centre axes; θ - Geodesic angle from the centre.
+      R (MOON_RADIUS_M) - Spherical datum radius, in metres; E, N - Offsets, in metres.
+      Receivers sit straight above their ground point, so their height does not change E and N.
+    """
+    radial = origins_m / np.linalg.norm(origins_m, axis=1, keepdims=True)
+    along_up = radial @ up
+    tangent = radial - along_up[:, None] * up
+    angle = np.arctan2(np.linalg.norm(tangent, axis=1), along_up)
+    scale = MOON_RADIUS_M / np.sinc(angle / np.pi)
+    return np.column_stack((tangent @ east, tangent @ north)) * scale[:, None]
 
 
 @lru_cache(maxsize=256)
-def _map_summary(path: Path, _modified_ns: int, _size: int) -> tuple[str, int]:
+def _map_summary(path: Path, _modified_ns: int, _size: int) -> tuple[str, FloatArray]:
     try:
         with np.load(path, allow_pickle=False) as saved:
-            return str(saved["site_label"]), int(saved["origins_m"].shape[0])
+            return str(saved["site_label"]), np.array(saved["origins_m"], dtype=np.float64)
     except (OSError, ValueError, KeyError):
-        return "", 0
+        return "", np.empty((0, 3))
 
 
 def prune_outdated_horizons(cache_dir: Path) -> int:

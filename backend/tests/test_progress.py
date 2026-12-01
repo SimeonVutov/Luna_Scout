@@ -2,12 +2,15 @@
 
 from datetime import UTC, datetime
 
+import numpy as np
 import pytest
 from test_science_regression import _hourly_plan
 
 from lunascout.jobs.performance import Cost, Model, load_model, record
 from lunascout.jobs.progress import ProgressState, estimate, grid_point_count, shared_remaining
 from lunascout.jobs.scheduler import RunQueue
+from lunascout.simulation.frames import SiteFootprint, site_directions
+from lunascout.terrain.horizon import saved_point_count, site_label
 
 START = datetime(2026, 12, 1, tzinfo=UTC)
 
@@ -114,3 +117,27 @@ def _period():
     from lunascout.jobs.metrics import integrate
     from test_science_regression import _reading
     return integrate([_reading(START, "clear", 1, 1000), _reading(datetime(2026, 12, 2, tzinfo=UTC), "clear", 1, 1000)])
+
+
+def test_saved_horizons_count_only_the_points_of_the_requested_grid(tmp_path):
+    # A map saved for a 50 m site on a 10 m grid at a centre, as the worker leaves it.
+    site = SiteFootprint(-85.9948, -0.2358, 50)
+    offsets = np.arange(-5, 6) * 10.0
+    east, north = np.meshgrid(offsets, offsets)
+    inside = np.hypot(east, north) <= 50
+    directions, _ = site_directions(site, east[inside], north[inside])
+    # Receivers 2 m above ground of varying height, straight above their ground point.
+    origins = directions * (1_737_400.0 + 1_200.0 + 50 * np.arange(len(directions)))[:, None]
+    np.savez(tmp_path / "map.npz", site_label=np.array(site_label(site.latitude_deg, site.longitude_deg)), origins_m=origins)
+    saved = len(origins)
+
+    # The same grid counts every saved point; a 5 m grid shares them; a 15 m grid shares the
+    # points on both grids only; a 500 m site counts nothing beyond the saved circle.
+    count = lambda spacing, radius: saved_point_count(tmp_path, site.latitude_deg, site.longitude_deg, spacing, radius)  # noqa: E731
+    assert count(10, 50) == saved
+    assert count(5, 50) == saved
+    assert count(15, 50) == 9  # Points at multiples of 30 m in each direction.
+    assert count(10, 500) == saved
+    assert count(10, 20) == np.count_nonzero(np.hypot(east, north) <= 20)
+    # Another centre has nothing saved.
+    assert saved_point_count(tmp_path, -86.0, 0.0, 10, 50) == 0
