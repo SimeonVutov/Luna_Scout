@@ -758,8 +758,7 @@ class RunQueue:
             rows = db.execute(
                 f"SELECT * FROM runs WHERE {visible} ORDER BY submitted DESC LIMIT ?", parameters
             ).fetchall()
-            # Long runs have thousands of ready snapshots; the list only needs their progress.
-            return [self._status(db, row, include_ready=False) for row in rows]
+            return [self._status(db, row, brief=True) for row in rows]
 
     def beat(self, pid: int) -> None:
         """Report that the worker is alive. Called every few seconds, even during long batches."""
@@ -986,7 +985,9 @@ class RunQueue:
     def _find(db: sqlite3.Connection, run_id: str) -> sqlite3.Row | None:
         return db.execute("SELECT * FROM runs WHERE run_id = ?", (run_id,)).fetchone()
 
-    def _status(self, db: sqlite3.Connection, row: sqlite3.Row, *, include_ready: bool = True) -> RunStatus:
+    def _status(self, db: sqlite3.Connection, row: sqlite3.Row, *, brief: bool = False) -> RunStatus:
+        """The run's state. A `brief` one, for lists, leaves out the ready snapshots and the
+        period summary, which are most of its size and only needed for the run on screen."""
         plan = RunPlan.model_validate_json(row["plan"])
         samples = [
             item[0]
@@ -994,7 +995,7 @@ class RunQueue:
                 "SELECT sample_index FROM readings WHERE run_id = ? AND is_frame = 1 ORDER BY sample_index",
                 (row["run_id"],),
             )
-        ] if include_ready else []
+        ] if not brief else []
         return RunStatus(
             run_id=row["run_id"],
             stage=row["stage"],
@@ -1004,7 +1005,7 @@ class RunQueue:
             completed_samples=row["completed_samples"],
             total_samples=plan.interval_count + 1,
             total_frames=plan.frame_count,
-            period=PeriodSummary.model_validate_json(row["period"]) if row["period"] else None,
+            period=PeriodSummary.model_validate_json(row["period"]) if row["period"] and not brief else None,
             message=row["message"],
             submitted_utc=datetime.fromtimestamp(row["submitted"] / 1e9, UTC),
             background=bool(row["background"]),
