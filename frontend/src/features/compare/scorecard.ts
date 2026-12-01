@@ -69,13 +69,13 @@ const areaRow = (label: string, share: (map: SiteMap) => number | null) =>
 export const scoreGroups: ScoreGroup[] = [
   {
     title: "Power",
-    note: () => "For the selected dates, at the centre of the site",
+    note: () => "For the selected dates. Energy and sunlit time are averaged over the site; the longest day and darkness are at its centre",
     rows: [
-      runRow("Solar energy on receiver", "higher", (p) => middle(p.incident_energy_kwh_m2), (p) => bound(p.incident_energy_kwh_m2, energy, " kWh/m²")),
-      runRow("Sunlit time · any Sun", "higher", (p) => middle(p.sunlit_hours), (p) => hours(p.sunlit_hours)),
-      runRow("Sunlit time · at least half the Sun", "higher", (p) => middle(p.half_disk_sunlit_hours), (p) => hours(p.half_disk_sunlit_hours)),
-      runRow("Longest day · continuous sunlight", "higher", (p) => p.longest_daylight?.hours ?? 0, (p) => longestLabel(p.longest_daylight)),
-      runRow("Longest darkness", "lower", (p) => p.longest_darkness?.hours ?? 0, (p) => longestLabel(p.longest_darkness)),
+      runRow("Solar energy on receiver · site mean", "higher", (p) => middle(p.incident_energy_kwh_m2), (p) => bound(p.incident_energy_kwh_m2, energy, " kWh/m²")),
+      runRow("Sunlit time · any Sun · site mean", "higher", (p) => middle(p.sunlit_hours), (p) => hours(p.sunlit_hours)),
+      runRow("Sunlit time · at least half the Sun · site mean", "higher", (p) => middle(p.half_disk_sunlit_hours), (p) => hours(p.half_disk_sunlit_hours)),
+      runRow("Longest day at centre", "higher", (p) => p.longest_daylight?.hours ?? 0, (p) => longestLabel(p.longest_daylight)),
+      runRow("Longest darkness at centre", "lower", (p) => p.longest_darkness?.hours ?? 0, (p) => longestLabel(p.longest_darkness)),
     ],
   },
   {
