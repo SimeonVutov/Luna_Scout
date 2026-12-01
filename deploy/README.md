@@ -82,6 +82,12 @@ journalctl -u lunascout-worker -n 50
 journalctl -u caddy -n 50
 ```
 
+## Security settings
+
+- **The services run in a sandbox.** They can write only to `/srv/lunascout/DATA`; the code and the rest of the server are read-only to them. The API is also capped at 6 GB of memory and restarts if it goes over. If a service fails with "Read-only file system" or "Permission denied" in its log, remove the lines under `# Sandbox:` in its file in `/etc/systemd/system/`, then run `sudo systemctl daemon-reload` and restart it.
+- **The `lunascout` user cannot log in.** Run its commands with `sudo -u lunascout …`.
+- **Caddy adds browser protections.** These are HTTPS-only, a content policy that allows only the site's own files and NASA Moon Trek photos, and no embedding in other sites. If the browser console reports something blocked by the "Content-Security-Policy", that header in `/etc/caddy/Caddyfile` needs the address added.
+
 ## Precomputed reference sites
 
 A weekly timer queues NASA's reference sites, from the first of the current month to the end of the next, with the website's default settings. The worker computes them only while no visitor's simulation is waiting, and runs at a lower CPU priority than the API, so the website stays responsive. The first pass builds a terrain horizon map for each of the 15 sites, then computes each day; expect it to take hours on this machine. Progress shows in the Activity menu. To queue it now, or for other dates:

@@ -7,6 +7,30 @@ Wants=network-online.target
 User=lunascout
 WorkingDirectory=/srv/lunascout/app/backend
 EnvironmentFile=/etc/lunascout.env
+# Sandbox: the service writes only to the data folder. The code, the system and the home folders
+# are read-only, so a compromised service cannot change the application or the server.
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/lunascout/DATA
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0027
+# The API restarts rather than push the worker out of memory.
+MemoryMax=6G
 # Caddy is the only thing that reaches this port, and it reports the visitor's real address.
 ExecStart=/srv/lunascout/app/backend/.venv/bin/uvicorn lunascout.api.main:app --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1
 Restart=always

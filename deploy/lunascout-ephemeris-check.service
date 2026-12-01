@@ -8,6 +8,28 @@ Type=oneshot
 User=lunascout
 WorkingDirectory=/srv/lunascout/app/backend
 EnvironmentFile=/etc/lunascout.env
+# Sandbox: the service writes only to the data folder. The code, the system and the home folders
+# are read-only, so a compromised service cannot change the application or the server.
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/lunascout/DATA
+ProtectHome=read-only
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0027
 # Appends one line to $LUNASCOUT_DATA_DIR/logs/ephemeris-check.log and fails on a difference over 1 km.
 ExecStart=/srv/lunascout/app/backend/.venv/bin/lunascout-science check-ephemeris
 Nice=10

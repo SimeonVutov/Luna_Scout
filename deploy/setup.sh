@@ -52,7 +52,9 @@ if ! swapon --show | grep -q /swapfile; then
 fi
 
 echo "==> User and folders"
-id "$APP_USER" >/dev/null 2>&1 || useradd --system --create-home --shell /bin/bash "$APP_USER"
+# The service user cannot log in; setup runs its commands through sudo.
+id "$APP_USER" >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin "$APP_USER"
+usermod --shell /usr/sbin/nologin "$APP_USER"
 mkdir -p "$BASE" "$DATA"
 chown "$APP_USER:$APP_USER" "$BASE" "$DATA"
 
@@ -65,7 +67,8 @@ fi
 
 echo "==> uv and Python packages"
 [[ -x "$UV" ]] || as_app bash -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
-(cd "$APP/backend" && as_app "$UV" sync --locked)
+# Compiled now, because the services may not write into the code folder.
+(cd "$APP/backend" && as_app "$UV" sync --locked --compile-bytecode)
 
 echo "==> NASA data (about 1.7 GB the first time; later runs skip what is there)"
 (cd "$APP/backend" && as_app env "LUNASCOUT_DATA_DIR=$DATA" "$UV" run --locked lunascout-science fetch-data)
