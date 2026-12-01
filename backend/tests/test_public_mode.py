@@ -8,7 +8,7 @@ from fastapi import HTTPException
 from pydantic import ValidationError
 
 from lunascout.api.models import RunSpec, SiteSpec
-from lunascout.api.public import PublicMode, RequestLimiter
+from lunascout.api.public import PublicMode, RequestLimiter, route_key, visitor_key
 
 
 def _spec(**changes) -> RunSpec:
@@ -98,6 +98,27 @@ def test_the_limiter_counts_each_visitor_and_route_separately_and_forgets_after_
     assert limiter.allow("a", "GET /api/runs", now=2)
     assert limiter.allow("a", "POST /api/runs", now=62)
 
+
+
+def test_the_limiter_forgets_visitors_who_stopped_asking():
+    limiter = RequestLimiter({"POST /api/runs": 2}, window_s=60)
+    for visitor in range(1000):
+        limiter.allow(f"visitor-{visitor}", "POST /api/runs", now=0)
+    assert len(limiter._recent) == 1000
+
+    limiter.allow("someone-new", "POST /api/runs", now=200)
+    assert len(limiter._recent) == 1
+
+
+def test_an_ipv6_network_counts_as_one_visitor_and_tiles_as_one_route():
+    assert visitor_key("2001:db8:1:2:aaaa::1") == visitor_key("2001:db8:1:2:bbbb::9") == "2001:db8:1:2::/64"
+    assert visitor_key("2001:db8:1:3::1") != visitor_key("2001:db8:1:2::1")
+    assert visitor_key("203.0.113.7") == "203.0.113.7"
+    assert visitor_key("::ffff:203.0.113.7") == "203.0.113.7"
+    assert visitor_key("testclient") == "testclient"
+
+    assert route_key("GET", "/api/terrain/tiles/3/2/1") == route_key("GET", "/api/terrain/tiles/13/9/9") == "GET /api/terrain/tiles"
+    assert route_key("POST", "/api/runs") == "POST /api/runs"
 
 def test_every_server_refuses_a_site_larger_than_the_maximum_radius():
     SiteSpec(name="t", latitude_deg=-89.5, longitude_deg=10, radius_m=500)

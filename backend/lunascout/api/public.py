@@ -6,6 +6,7 @@ the routes that change data shared by every visitor: the server-side site catalo
 saved results. Visitors keep their own site list in their browser.
 """
 
+import ipaddress
 import math
 import os
 import time
@@ -28,7 +29,11 @@ _RATE_LIMITS_PER_MINUTE = {
     "POST /api/terrain/context": 30,
     "POST /api/terrain/ice": 60,
     "POST /api/runs/lookup": 120,
+    # Moving around the 3D view asks for many tiles at once; a script asking for random ones is not.
+    "GET /api/terrain/tiles": 600,
 }
+# Routes whose address carries their arguments, counted together under one name.
+_ROUTE_PREFIXES = ("/api/terrain/tiles/",)
 
 
 @dataclass(frozen=True)
@@ -107,6 +112,7 @@ class RequestLimiter:
         self._limits = limits
         self._window_s = window_s
         self._recent: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+        self._next_sweep = 0.0
 
     def allow(self, visitor: str, route: str, now: float | None = None) -> bool:
         """Whether `visitor` may make another request to `route`; counts it when allowed."""
@@ -115,6 +121,8 @@ class RequestLimiter:
             return True
 
         moment = time.monotonic() if now is None else now
+        if moment >= self._next_sweep:
+            self._forget_idle(moment)
         times = self._recent[(visitor, route)]
         while times and moment - times[0] > self._window_s:
             times.popleft()
@@ -123,6 +131,13 @@ class RequestLimiter:
             return False
         times.append(moment)
         return True
+
+    def _forget_idle(self, moment: float) -> None:
+        """Drop visitors with no request in the window, so memory follows current traffic only."""
+        idle = [key for key, times in self._recent.items() if not times or moment - times[-1] > self._window_s]
+        for key in idle:
+            del self._recent[key]
+        self._next_sweep = moment + self._window_s
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
@@ -133,12 +148,35 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self._limiter = limiter
 
     async def dispatch(self, request: Request, call_next):
-        visitor = request.client.host if request.client else "unknown"
-        route = f"{request.method} {request.url.path}"
+        visitor = visitor_key(request.client.host if request.client else "unknown")
+        route = route_key(request.method, request.url.path)
 
         if not self._limiter.allow(visitor, route):
             return JSONResponse({"detail": "Too many requests. Wait a minute and try again."}, status_code=429)
         return await call_next(request)
+
+
+def route_key(method: str, path: str) -> str:
+    """The name a request is counted under: its method and path, with one name per prefixed route."""
+    prefix = next((prefix for prefix in _ROUTE_PREFIXES if path.startswith(prefix)), None)
+    return f"{method} {prefix.rstrip('/') if prefix else path}"
+
+
+def visitor_key(address: str) -> str:
+    """Who a request counts against: its IPv4 address, or the /64 network of an IPv6 address.
+
+    One home or server connection usually gets a whole /64 of IPv6 addresses, so counting single
+    addresses would let one visitor use millions of them to get round the limits.
+    """
+    try:
+        parsed = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    if isinstance(parsed, ipaddress.IPv4Address):
+        return str(parsed)
+    if parsed.ipv4_mapped is not None:
+        return str(parsed.ipv4_mapped)
+    return str(ipaddress.ip_network(f"{parsed}/64", strict=False))
 
 
 def default_limiter() -> RequestLimiter:
