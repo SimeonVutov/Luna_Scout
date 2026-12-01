@@ -119,3 +119,31 @@ def test_context_maps_read_the_right_place_in_nasa_files():
     _, _, pole = local_axes(-90.0, 0.0)
     x_m, y_m = polar_xy_m(pole[None, :])
     assert 0.1 < sample_context_map(_DATA_DIR, "average_sunlight", x_m, y_m).values[0] < 0.5
+
+
+def test_loading_terrain_does_not_hold_up_sun_and_earth_positions(tmp_path, monkeypatch):
+    import threading
+    import time
+
+    from lunascout.api import space
+
+    loading = threading.Event()
+
+    def slow_terrain(data_dir, site):
+        loading.set()
+        time.sleep(1.0)
+        return object()
+
+    monkeypatch.setattr(space, "prepare_terrain", slow_terrain)
+    monkeypatch.setattr(space, "load_ephemerides_at", lambda epochs, **_: type("E", (), {"samples": tuple(epochs)})())
+    service = space._SkyService(tmp_path)
+    worker = threading.Thread(target=service.terrain, args=(SiteFootprint(-89.5, 0.0, 100),))
+    worker.start()
+    loading.wait()
+
+    started = time.perf_counter()
+    service.batch(datetime.fromisoformat("2026-12-01T00:00Z"), datetime.fromisoformat("2026-12-02T00:00Z"), 60, 0)
+    waited = time.perf_counter() - started
+    worker.join()
+
+    assert waited < 0.5

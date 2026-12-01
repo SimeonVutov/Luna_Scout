@@ -119,6 +119,9 @@ class _SkyService:
     def __init__(self, data_dir: Path) -> None:
         self._data_dir = data_dir
         self.lock = Lock()
+        # Loading terrain takes seconds, so it has a lock of its own and never holds up the
+        # Sun and Earth positions, which the 3D view asks for while the timeline plays.
+        self._terrain_lock = Lock()
         self._batches: OrderedDict[tuple[datetime, ...], tuple[EphemerisSample, ...]] = OrderedDict()
         self._terrains: OrderedDict[SiteFootprint, Terrain] = OrderedDict()
         self.prepared: OrderedDict[tuple[SiteFootprint, SimulationSettings], PreparedSite] = OrderedDict()
@@ -139,8 +142,8 @@ class _SkyService:
         return first, samples
 
     def terrain(self, site: SiteFootprint) -> Terrain:
-        # Preparing under the lock stops two requests from loading the same grids twice.
-        with self.lock:
+        # Preparing under the terrain lock stops two requests from loading the same grids twice.
+        with self._terrain_lock:
             terrain = self._terrains.get(site)
             if terrain is None:
                 terrain = prepare_terrain(self._data_dir, site)
