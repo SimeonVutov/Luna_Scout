@@ -221,7 +221,6 @@ def prepare_terrain(
     site: SiteFootprint,
     *,
     local_dems: Sequence[Path] | None = None,
-    trace_horizon: bool = True,
 ) -> Terrain:
     """Prepare a terrain window extending far enough to contain distant occluders.
 
@@ -229,8 +228,6 @@ def prepare_terrain(
     the same south-polar stereographic CRS and radial metres above 1,737,400 m.
     If supplied, they replace the default local set. Input grid spacing must
     divide 240 m so the reprojected grids can share aligned edges.
-    A terrain preview can restrict reads to the supplied footprint by setting
-    `trace_horizon=False`.
     """
     terrain_dir = data_dir / "raw" / "terrain"
     regional = tuple(terrain_dir / name for name in REGIONAL_DEM_NAMES)
@@ -250,11 +247,11 @@ def prepare_terrain(
     window = SiteFootprint(site.latitude_deg, site.longitude_deg, max(site.radius_m, MAX_SITE_RADIUS_M))
     # A ray missing the inner shell sweeps at most two tangent arcs before
     # leaving the outer shell. All higher terrain would violate the envelope.
-    horizon_angle = 2 * acos(mesh.INNER_RADIUS_M / mesh.OUTER_RADIUS_M) if trace_horizon else 0.0
+    horizon_angle = 2 * acos(mesh.INNER_RADIUS_M / mesh.OUTER_RADIUS_M)
     full_bounds = _site_bounds(window, centre, horizon_angle)
-    middle_angle = _REGIONAL_DETAIL_RANGE_M / MOON_RADIUS_M if trace_horizon else 0.0
+    middle_angle = _REGIONAL_DETAIL_RANGE_M / MOON_RADIUS_M
     middle_bounds = _site_bounds(window, centre, middle_angle)
-    local_angle = _LOCAL_DETAIL_RANGE_M / MOON_RADIUS_M if trace_horizon else 0.0
+    local_angle = _LOCAL_DETAIL_RANGE_M / MOON_RADIUS_M
     local_bounds = _site_bounds(window, centre, local_angle)
 
     sources: list[TerrainSource] = []
