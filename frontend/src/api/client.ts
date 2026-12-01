@@ -151,7 +151,7 @@ export function precomputedCoverage(signal: AbortSignal) {
 }
 
 export function listRuns(signal: AbortSignal) {
-  return send<RunList>("/runs?limit=30", "GET", undefined, signal);
+  return send<RunList>(`/runs?limit=30&session=${browserSession()}`, "GET", undefined, signal);
 }
 
 /**

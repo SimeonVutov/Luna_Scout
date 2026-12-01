@@ -723,11 +723,20 @@ class RunQueue:
             ).fetchone()
         return int(row[0])
 
-    def list_runs(self, limit: int = 30) -> list[RunStatus]:
-        """The most recently submitted runs first, whatever their state."""
+    def list_runs(self, limit: int = 30, *, only_session: str | None = None) -> list[RunStatus]:
+        """The most recently submitted runs first, whatever their state.
+
+        With `only_session`, just the runs that session asked for and the background runs, so a
+        public server does not show one visitor's sites to another.
+        """
+        visible = "orphaned = 0 AND abandoned = 0"
+        parameters: tuple[object, ...] = (limit,)
+        if only_session is not None:
+            visible += " AND (background = 1 OR run_id IN (SELECT run_id FROM run_requests WHERE session = ?))"
+            parameters = (only_session, limit)
         with self._connection() as db:
             rows = db.execute(
-                "SELECT * FROM runs WHERE orphaned = 0 AND abandoned = 0 ORDER BY submitted DESC LIMIT ?", (limit,)
+                f"SELECT * FROM runs WHERE {visible} ORDER BY submitted DESC LIMIT ?", parameters
             ).fetchall()
             # Long runs have thousands of ready snapshots; the list only needs their progress.
             return [self._status(db, row, include_ready=False) for row in rows]

@@ -204,3 +204,17 @@ def test_purging_the_runs_at_a_centre_covers_every_radius_and_the_servers_own_ru
     assert not (tmp_path / plans["visitor's, 50 m"].identity()).exists()
     assert queue.status(plans["elsewhere"].identity()) is not None
     assert queue.centres() == [there]
+
+
+def test_a_visitor_sees_only_their_own_runs_and_the_background_ones(tmp_path):
+    queue = _queue(tmp_path)
+    mine = queue.submit(_hourly_plan(START, 3), session="browser-a").run_id
+    theirs = queue.submit(_hourly_plan(START, 4), session="browser-b").run_id
+    shared = _hourly_plan(START, 5)
+    queue.submit(shared, session="browser-b")
+    queue.submit(shared, session="browser-a")
+    reference = queue.submit(_hourly_plan(START, 6), background=True).run_id
+
+    seen = {run.run_id for run in queue.list_runs(only_session="browser-a")}
+    assert seen == {mine, shared.identity(), reference}
+    assert theirs in {run.run_id for run in queue.list_runs()}
