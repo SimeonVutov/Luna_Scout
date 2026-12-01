@@ -1,8 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import type { Reading, RunStatus, ChosenOptions, Site, SiteContext, SiteInsight, SiteMap, SunlightGrid, TimeRange } from "../../api/types";
 import { Icon } from "../../Icon";
-import { SouthPoleMap } from "../globe/SouthPoleMap";
-import type { MapLayer } from "../globe/SouthPoleMap";
+import type { MapLayer } from "../results/mapLayers";
 import { SkyCloseUp } from "../results/SkyCloseUp";
 import { StatTiles } from "../results/SiteMetrics";
 import { coordinatesLabel } from "../sites/referenceSites";
@@ -10,6 +9,7 @@ import type { SpaceLayers } from "../space/layers";
 import { slotColor, slotLabel, slots } from "./slots";
 
 const SpaceView = lazy(() => import("../space/SpaceView").then((module) => ({ default: module.SpaceView })));
+const SouthPoleMap = lazy(() => import("../globe/SouthPoleMap").then((module) => ({ default: module.SouthPoleMap })));
 import type { Slot } from "./slots";
 import "./compare.css";
 
@@ -102,9 +102,11 @@ function Pane({ slot, data, at, layer, onLayerChange, view, range, timeIndex, op
         <SpaceView compact active sites={[site]} selected={site} focus={cameraTarget} run={data.run}
           range={range} timeIndex={timeIndex} options={options} sunlight={data.sunlight} context={data.context} siteMap={data.siteMap}
           layerState={spaceLayers} onLayers={onSpaceLayers} onSelect={() => undefined} />
-      </Suspense> : <SouthPoleMap southOnly sites={[site]} selectedId={site.id} draft={null} picking={false}
-        onPick={() => undefined} onSelect={() => undefined} cameraTarget={cameraTarget}
-        sunlight={data.sunlight} slope={data.insight?.slope_grid ?? null} context={data.context} siteMap={data.siteMap} layer={layer} onLayerChange={onLayerChange} />}
+      </Suspense> : <Suspense fallback={<p className="stage-status" role="status">Opening the map…</p>}>
+        <SouthPoleMap southOnly sites={[site]} selectedId={site.id} draft={null} picking={false}
+          onPick={() => undefined} onSelect={() => undefined} cameraTarget={cameraTarget}
+          sunlight={data.sunlight} slope={data.insight?.slope_grid ?? null} context={data.context} siteMap={data.siteMap} layer={layer} onLayerChange={onLayerChange} />
+      </Suspense>}
     </div>
   </section>;
 }

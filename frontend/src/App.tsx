@@ -9,8 +9,7 @@ import { CompareSummary } from "./features/compare/CompareSummary";
 import { slotColor, slotLabel, slots } from "./features/compare/slots";
 import type { Slot } from "./features/compare/slots";
 import { useCompareSelection } from "./features/compare/useCompareSelection";
-import { SouthPoleMap } from "./features/globe/SouthPoleMap";
-import type { MapLayer } from "./features/globe/SouthPoleMap";
+import type { MapLayer } from "./features/results/mapLayers";
 import { ResultsPanel } from "./features/results/ResultsPanel";
 import { defaultOptions, isActive, useScience } from "./features/results/useScience";
 import { useSiteData } from "./features/results/useSiteData";
@@ -34,6 +33,8 @@ import type { CompareView, Mode, View } from "./TopBar";
 import { Icon } from "./Icon";
 
 const SpaceView = lazy(() => import("./features/space/SpaceView").then((module) => ({ default: module.SpaceView })));
+// The flat map's library is large and the 3D view is the default, so it loads when first opened.
+const SouthPoleMap = lazy(() => import("./features/globe/SouthPoleMap").then((module) => ({ default: module.SouthPoleMap })));
 
 const emptyDraft: SiteSpec = {
   name: "New site",
@@ -84,6 +85,9 @@ export function App() {
   const precomputed = usePrecomputed();
   const single = mode === "single";
   const inSpace = view === "3d";
+  // Once opened, the flat map stays mounted, so switching back keeps its place.
+  const [mapOpened, setMapOpened] = useState(!inSpace);
+  if (!inSpace && !mapOpened) setMapOpened(true);
 
   const progress = useRunDialog(sites, (site) => ({
     site,
@@ -231,9 +235,11 @@ export function App() {
 
         <div className="viewport-stage" hidden={!single}>
           <div className="stage-view" hidden={inSpace}>
-            <SouthPoleMap sites={sites} selectedId={catalog.selectedId} draft={usableDraft(draft)} picking={draft !== null}
+            {mapOpened && <Suspense fallback={<div className="stage-status" role="status">Opening the map…</div>}>
+              <SouthPoleMap sites={sites} selectedId={catalog.selectedId} draft={usableDraft(draft)} picking={draft !== null}
               onPick={placeDraft} onSelect={catalog.select} cameraTarget={cameraTarget} sunlight={sunlight}
               slope={selectedData.insight.insight?.slope_grid ?? null} context={selectedData.context} siteMap={selectedData.siteMap} layer={mapLayer} onLayerChange={setMapLayer} />
+            </Suspense>}
           </div>
           <div className="stage-view" hidden={!inSpace}>
             <Suspense fallback={<div className="stage-status" role="status">Opening the 3D view…</div>}>
