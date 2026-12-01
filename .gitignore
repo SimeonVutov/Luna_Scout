@@ -8,7 +8,6 @@ dist/
 DATA/*
 !DATA/README.md
 !DATA/raw/
-!DATA/processed/
 !DATA/cache/
 !DATA/runs/
 DATA/*/*
