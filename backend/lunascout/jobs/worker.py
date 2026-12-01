@@ -126,7 +126,7 @@ class Worker:
             computed += 1
 
         # A sample traced directly, without a horizon map, costs more; it is timed separately.
-        kind = "sample" if horizons is not None or plan.settings.ray_method == "direct" else "direct"
+        kind = "sample" if horizons is not None else "direct"
         if computed:
             performance.record(self.data_dir, kind, points, (perf_counter() - started) / computed)
         if "preparing" not in self.queue.progress_state(run_id).finished:

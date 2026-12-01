@@ -141,3 +141,15 @@ def test_saved_horizons_count_only_the_points_of_the_requested_grid(tmp_path):
     assert count(10, 20) == np.count_nonzero(np.hypot(east, north) <= 20)
     # Another centre has nothing saved.
     assert saved_point_count(tmp_path, -86.0, 0.0, 10, 50) == 0
+
+
+def test_a_direct_method_run_builds_no_horizons_and_costs_a_direct_trace_per_sample():
+    plan = _hourly_plan(START, 24, ray_method="direct")
+    points = grid_point_count(plan)
+    model = _model()
+
+    stages, _ = estimate(plan, completed_samples=0, reused_samples=0, state=ProgressState(),
+                         model=model, saved_horizon_points=0, now_ns=0)
+    by_key = {stage.key: stage for stage in stages}
+    assert by_key["horizons"].state == "skipped"
+    assert by_key["snapshots"].seconds == pytest.approx((plan.interval_count + 1) * model.costs["direct"].seconds(points))

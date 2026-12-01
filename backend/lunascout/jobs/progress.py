@@ -95,7 +95,14 @@ def estimate(
     """
     points = state.points or grid_point_count(plan)
     total_samples = plan.interval_count + 1
-    missing = state.horizon_missing if state.horizon_missing is not None else max(0, points - saved_horizon_points)
+    # The direct method traces every ray and builds no horizons, so each sample costs more.
+    direct = plan.settings.ray_method == "direct"
+    if direct:
+        missing = 0
+    elif state.horizon_missing is not None:
+        missing = state.horizon_missing
+    else:
+        missing = max(0, points - saved_horizon_points)
     days = (plan.end_utc - plan.start_utc).total_seconds() / 86_400
     costs = model.costs
 
@@ -107,7 +114,8 @@ def estimate(
     stages: list[StageProgress] = []
 
     # The first hour is traced directly when no horizon map exists yet, which costs more per point.
-    first_sample = costs["direct"].seconds(points) if missing else costs["sample"].seconds(points)
+    sample_cost = costs["direct"] if direct else costs["sample"]
+    first_sample = costs["direct"].seconds(points) if missing else sample_cost.seconds(points)
     preparing_s = costs["terrain"].seconds(1) + first_sample
     stages.append(_stage("preparing", state, preparing_s, clock_fraction("preparing", preparing_s)))
 
@@ -120,7 +128,7 @@ def estimate(
     computed = min(to_compute, max(0, completed_samples - reused_samples))
     # Per-sample cost: t = a + b·P
     #   a, b - fixed and per-point cost of one sample on this server; P (points) - grid points.
-    snapshot_s = to_compute * costs["sample"].seconds(points)
+    snapshot_s = to_compute * sample_cost.seconds(points)
     stages.append(_stage(
         "snapshots", state, snapshot_s, computed / to_compute if to_compute else 1.0,
         skipped=to_compute == 0, done=completed_samples >= total_samples,
