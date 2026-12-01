@@ -30,7 +30,6 @@ class RunStatus(BaseModel):
     revision: int
     plan: RunPlan
     ready_indices: list[int]
-    ready_times_utc: list[datetime]
     completed_samples: int
     total_samples: int
     total_frames: int
@@ -1002,7 +1001,6 @@ class RunQueue:
             revision=row["revision"],
             plan=plan,
             ready_indices=[index // plan.stride for index in samples],
-            ready_times_utc=[plan.at(index) for index in samples],
             completed_samples=row["completed_samples"],
             total_samples=plan.interval_count + 1,
             total_frames=plan.frame_count,

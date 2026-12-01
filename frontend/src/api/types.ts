@@ -152,7 +152,6 @@ export type RunStatus = {
     settings?: { receiver: Receiver | "fixed"; collector_height_m: number; mast_height_m: number; grid_spacing_m: number };
   };
   ready_indices: number[];
-  ready_times_utc: string[];
   completed_samples: number;
   total_samples: number;
   total_frames: number;
