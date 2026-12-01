@@ -10,11 +10,13 @@ const storageKey = "lunascout.sites.v1";
 let unsavedSites: Site[] | null = null;
 
 function isSite(site: unknown): site is Site {
-  const candidate = site as Partial<Site> | null;
-  return !!candidate && typeof candidate.id === "string" && typeof candidate.name === "string" &&
-    Number.isFinite(candidate.latitude_deg) && Math.abs(candidate.latitude_deg!) <= 90 &&
-    Number.isFinite(candidate.longitude_deg) && Math.abs(candidate.longitude_deg!) <= 180 &&
-    Number.isSafeInteger(candidate.radius_m) && candidate.radius_m! > 0;
+  if (typeof site !== "object" || site === null) return false;
+
+  const { id, name, latitude_deg, longitude_deg, radius_m } = site as Record<string, unknown>;
+  return typeof id === "string" && typeof name === "string" &&
+    typeof latitude_deg === "number" && Number.isFinite(latitude_deg) && Math.abs(latitude_deg) <= 90 &&
+    typeof longitude_deg === "number" && Number.isFinite(longitude_deg) && Math.abs(longitude_deg) <= 180 &&
+    Number.isSafeInteger(radius_m) && Number(radius_m) > 0;
 }
 
 /** The saved sites. Unreadable entries are skipped, so one damaged site never hides the rest. */
