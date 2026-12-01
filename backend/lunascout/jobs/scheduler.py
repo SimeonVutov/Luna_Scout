@@ -4,8 +4,9 @@ import json
 import os
 import shutil
 import sqlite3
+import threading
 from collections.abc import Iterator, Sequence
-from contextlib import closing, contextmanager
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from itertools import islice
@@ -137,13 +138,33 @@ class RunQueue:
 
     def __init__(self, data_dir: Path) -> None:
         self.directory = data_dir / "runs"
+        # One connection per thread, kept open: opening one costs more than a whole sample's write.
+        self._local = threading.local()
 
     @contextmanager
     def _connection(self) -> Iterator[sqlite3.Connection]:
-        with closing(sqlite3.connect(self.directory / "queue.sqlite3", timeout=15)) as db, db:
+        """A transaction on this thread's connection. A nested call joins the outer transaction."""
+        local = self._local
+        db: sqlite3.Connection | None = getattr(local, "db", None)
+        if db is None:
+            db = sqlite3.connect(self.directory / "queue.sqlite3", timeout=15)
             db.row_factory = sqlite3.Row
             db.execute("PRAGMA foreign_keys = ON")
+            # With write-ahead logging this cannot corrupt the database; a power cut can lose
+            # only the last moments of writes, which the worker computes again.
+            db.execute("PRAGMA synchronous = NORMAL")
+            local.db = db
+            local.depth = 0
+
+        if local.depth:
             yield db
+            return
+        local.depth = 1
+        try:
+            with db:
+                yield db
+        finally:
+            local.depth = 0
 
     def initialize(self) -> None:
         self.directory.mkdir(parents=True, exist_ok=True)
