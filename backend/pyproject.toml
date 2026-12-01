@@ -9,7 +9,7 @@ description = "LunaScout lunar terrain, illumination, and site catalog"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115,<1",
-    "filelock>=3.18,<4",
+    "filelock>=4.2.1",
     "numba>=0.62,<1",
     "numpy>=1.26,<3",
     "rasterio>=1.4,<2",
