@@ -9,7 +9,7 @@ import numpy as np
 from lunascout.science_cli import _has_unresolved_results
 from lunascout.simulation.frames import MOON_RADIUS_M
 from lunascout.terrain import mesh
-from lunascout.terrain.horizon import build_horizons
+from lunascout.terrain.horizon import build_horizons, horizon_files
 from lunascout.terrain.model import Terrain, TerrainSource
 
 
@@ -86,3 +86,12 @@ def test_a_run_is_out_of_date_only_when_a_saved_frame_leaves_a_point_uncertain(t
     assert not _has_unresolved_results(tmp_path / "resolved")
     assert _has_unresolved_results(tmp_path / "uncertain")
     assert not _has_unresolved_results(tmp_path / "never-computed")
+
+
+def test_horizon_maps_are_found_by_site_and_the_unlabelled_ones_apart(tmp_path):
+    np.savez(tmp_path / "labelled.npz", site_label=np.array("here"))
+    np.savez(tmp_path / "old.npz", revision=np.array(2))
+
+    assert [path.name for path in horizon_files(tmp_path, "here")] == ["labelled.npz"]
+    assert [path.name for path in horizon_files(tmp_path, None)] == ["old.npz"]
+    assert horizon_files(tmp_path, "elsewhere") == []

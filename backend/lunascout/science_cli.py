@@ -317,7 +317,16 @@ def _purge_terrain_gaps(arguments: argparse.Namespace) -> None:
 
     if not found:
         print("No site centre has a terrain grid with empty cells. Nothing to delete.")
-    elif not arguments.yes:
+        return
+
+    # A map with no site label cannot be matched to a centre, so any of them may be built around a gap.
+    unlabelled = horizon_files(arguments.data_dir / "cache" / "horizons", None)
+    if arguments.yes:
+        for path in unlabelled:
+            path.unlink(missing_ok=True)
+        print(f"Deleted {len(unlabelled)} horizon maps with no site label")
+    else:
+        print(f"Would delete {len(unlabelled)} horizon maps with no site label")
         print("Nothing was deleted. Run again with --yes to delete.")
 
 

@@ -102,16 +102,17 @@ def site_label(latitude_deg: float, longitude_deg: float) -> str:
     return f"{latitude_deg:.9f},{longitude_deg:.9f}"
 
 
-def horizon_files(cache_dir: Path, label: str) -> list[Path]:
-    """The cached horizon maps built for one site centre."""
+def horizon_files(cache_dir: Path, label: str | None) -> list[Path]:
+    """The cached horizon maps built for one site centre, or, for None, those built before maps
+    were labelled with their site."""
     found = []
     for path in cache_dir.glob("*.npz"):
         try:
             with np.load(path, allow_pickle=False) as saved:
-                matches = "site_label" in saved.files and str(saved["site_label"]) == label
+                saved_label = str(saved["site_label"]) if "site_label" in saved.files else None
         except (OSError, ValueError):
             continue
-        if matches:
+        if saved_label == label:
             found.append(path)
     return found
 
