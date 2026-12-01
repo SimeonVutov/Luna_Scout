@@ -61,7 +61,8 @@ No single NASA map covers everything at the detail we want, so we combine three 
 
 - **Curved, not flat.** Every grid cell is split into two triangles on the real Moon (radius 1,737.4 km). Over the tens of kilometres that matter, a flat map would hide ridges that the curvature really tucks below the horizon.
 - **No false cliffs.** Where a fine map meets a coarser one, their edges are stitched so no wall appears at the seam.
-- **Missing data is never assumed to be empty sky.** A ray that crosses terrain we do not have is reported as *unresolved*, and every result carries a lower and an upper bound.
+- **Gaps are filled from the coarser map.** A 5 m tile has empty cells along its sides once it is placed on the common grid. There the next coarser map that covers the spot answers instead.
+- **Missing data is never assumed to be empty sky.** A ray that crosses terrain no map has is reported as *unresolved*, and every result carries a lower and an upper bound.
 - **Honesty about detail.** About 90% of the 5 m cells are interpolated between laser tracks (Barker et al. 2021). Each site reports how much of its area came from each resolution.
 
 ## 3 · Is a point lit? The Sun is a disk, not a dot

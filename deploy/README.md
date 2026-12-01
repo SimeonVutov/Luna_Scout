@@ -111,6 +111,20 @@ sudo /srv/lunascout/app/deploy/setup.sh luna-scout.online YOUR_EMAIL
 
 It pulls the new code, rebuilds the website and restarts the services. Saved results are kept.
 
+### Once, after the terrain-gap fix
+
+Results computed before the fix are unresolved around a few 5 m tiles, Nobile Rim 2's among them. After updating, delete them and queue the reference sites again:
+
+```sh
+cli() { sudo -u lunascout bash -c 'cd /srv/lunascout/app/backend && set -a && . /etc/lunascout.env && .venv/bin/lunascout-science "$@"' cli "$@"; }
+sudo systemctl stop lunascout-worker
+cli purge-terrain-gaps          # only lists what would be deleted
+cli purge-terrain-gaps --yes    # deletes it
+sudo systemctl start lunascout-worker
+sudo systemctl restart lunascout-api
+cli precompute
+```
+
 ## What the public setting does
 
 The server runs in public mode (`LUNASCOUT_PUBLIC_MODE=1`, set in `/etc/lunascout.env`), because anyone on the internet can reach it:

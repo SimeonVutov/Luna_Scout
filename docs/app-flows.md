@@ -62,7 +62,7 @@ sequenceDiagram
 - **The first hour is computed first**, so the user sees a result before the run finishes. The rest fills in as it is computed.
 - **Hide** shrinks the window to a line above the timeline. The run does not depend on the window being open.
 - **Pause, resume and cancel** work as described in [Who can stop a run](runs.md#who-can-stop-a-run).
-- If the browser is closed, the run continues on the server. Run IDs are remembered in the browser, and results are matched by request, so reopening the site with the same dates shows them again, from any browser.
+- If the browser is closed, the run continues on the server. Run IDs are remembered in the browser, and results are matched by request, so reopening the site with the same dates shows a finished run's results again, from any browser. An unfinished run is picked up when you press **Run** or agree to compute the missing dates.
 
 ## The 3D view
 

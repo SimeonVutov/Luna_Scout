@@ -200,9 +200,10 @@ Other commands:
 uv run --locked lunascout-science precompute                       # queue NASA's reference sites to the end of next month
 uv run --locked lunascout-science precompute --from 2026-12-01 --through 2026-12-31
 LUNASCOUT_HORIZONS_CONTACT='you@example.org' uv run --locked lunascout-science check-ephemeris
+uv run --locked lunascout-science purge-terrain-gaps               # list results left unresolved by terrain gaps
 ```
 
-`precompute` only queues background work, which the worker computes whenever no visitor's simulation is waiting. `check-ephemeris` compares the Sun and Earth positions with JPL Horizons and appends the result to `DATA/logs/ephemeris-check.log`.
+`precompute` only queues background work, which the worker computes whenever no visitor's simulation is waiting. `check-ephemeris` compares the Sun and Earth positions with JPL Horizons and appends the result to `DATA/logs/ephemeris-check.log`. `purge-terrain-gaps` finds results computed before coarser maps filled the gaps of finer ones; it deletes them only with `--yes`, and only while the worker is stopped.
 
 ## Tests
 
