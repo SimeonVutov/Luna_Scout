@@ -23,6 +23,9 @@ function description(run: RunStatus) {
 
 const stageLabel = { queued: "Queued", running: "Running", paused: "Paused", complete: "Done", failed: "Failed" } as const;
 
+/** Commands to start the servers are only for the developer's own machine, not for visitors. */
+const developing = import.meta.env.DEV;
+
 export function ActivityMenu({ list, problem, sites, onOpen }: { list: RunList | null; problem: ApiProblem; sites: Site[]; onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -53,15 +56,16 @@ export function ActivityMenu({ list, problem, sites, onOpen }: { list: RunList |
         <div>
           <strong>{unreachable ? "Cannot reach the API" : outdated ? "The API needs a restart" : workerRunning === null ? "Checking the worker…" : workerRunning ? "Worker running" : "Worker not running"}</strong>
           {!problem && workerRunning && <small>{list?.worker.activity ?? "Idle, waiting for work"}</small>}
-          {unreachable && <small>Start the API from the backend folder:</small>}
-          {outdated && <small>It is running, but from before this menu existed. Stop it and start it again:</small>}
-          {!problem && workerRunning === false && <small>Start it from the backend folder. If it is already running, it started before the last update, so restart it:</small>}
+          {!developing && (problem || workerRunning === false) && <small>The server is not answering right now. Try again in a few minutes.</small>}
+          {developing && unreachable && <small>Start the API from the backend folder:</small>}
+          {developing && outdated && <small>It is running, but from before this menu existed. Stop it and start it again:</small>}
+          {developing && !problem && workerRunning === false && <small>Start it from the backend folder. If it is already running, it started before the last update, so restart it:</small>}
         </div>
       </section>
-      {(problem || workerRunning === false) && <pre className="command">{problem ? "uv run --locked uvicorn lunascout.api.main:app --port 8000" : "uv run --locked lunascout-worker"}</pre>}
+      {developing && (problem || workerRunning === false) && <pre className="command">{problem ? "uv run --locked uvicorn lunascout.api.main:app --port 8000" : "uv run --locked lunascout-worker"}</pre>}
 
       <h3>Simulations</h3>
-      {!list?.runs.length && <p className="result-note">{problem ? "Nothing to show until the API is running the latest version." : "No simulations yet. Run one from a site."}</p>}
+      {!list?.runs.length && <p className="result-note">{problem ? (developing ? "Nothing to show until the API is running the latest version." : "Nothing to show while the server is not answering.") : "No simulations yet. Run one from a site."}</p>}
       <ul className="activity-runs">
         {list?.runs.map((run) => <li key={run.run_id} className={`activity-run ${run.stage}`}>
           <div className="activity-run-head">
