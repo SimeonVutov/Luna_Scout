@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "at_utc": "2026-11-14T12:00:00+00:00",
+  "site": {
+    "latitude_deg": -89.7668,
+    "longitude_deg": -171.87,
+    "radius_m": 500.0
+  },
+  "settings": {
+    "grid_spacing_m": 20.0,
+    "solar_disk_samples": 37,
+    "mast_height_m": 2.0,
+    "collector_height_m": 0.0,
+    "collector_tilt_deg": null,
+    "collector_azimuth_deg": 0.0
+  },
+  "center_ground_height_m": 769.6662737377919,
+  "sun_at_collector": {
+    "azimuth_deg": 292.38765836680784,
+    "elevation_deg": 1.6454394844096176,
+    "distance_m": 147798042751.9802,
+    "angular_radius_deg": 0.2696978949374268
+  },
+  "earth_at_mast": {
+    "azimuth_deg": 169.94416116565586,
+    "elevation_deg": -4.351086453103297,
+    "distance_m": 405403546.51679635,
+    "angular_radius_deg": 0.9004532533315857
+  },
+  "earth_center_visibility": "blocked",
+  "summary": {
+    "sample_count": 1961,
+    "ground_sample_count": 1961,
+    "ground_covered_area_fraction": 1.0,
+    "sun_resolved_area_fraction": 1.0,
+    "lit_area_fraction": {
+      "lower": 0.958694543811824,
+      "upper": 0.958694543811824
+    },
+    "mean_visible_sun_fraction": {
+      "lower": 0.8595311276722111,
+      "upper": 0.8595311276722111
+    },
+    "mean_irradiance_on_known_ground_w_m2": {
+      "lower": 586.7666770143412,
+      "upper": 586.7666770143412
+    }
+  },
+  "ephemeris": {
+    "source": {
+      "provider": "NASA JPL Horizons",
+      "frame": "MOON_ME_DE440_ME421",
+      "correction": "LT+S",
+      "api_versions": [
+        "1.2"
+      ],
+      "planetary_ephemerides": [
+        "DE441"
+      ],
+      "response_sha256": [
+        "a9b1df4c4a4f50ec039609cf99fd18fb30e36df22232f680ce92a603ead67ad1",
+        "4cb1d274b419a45bee096ffafe146c7d4d1a1e1479f0a4d88c9f1daaa42f4052"
+      ],
+      "kernels_sha256": {
+        "naif0012.tls": "678e32bdb5a744117a467cd9601cd6b373f0e9bc9bbde1371d5eee39600a039b",
+        "moon_de440_250416.tf": "a47c71e9c9f33796bdafb2c9d69a7ee447b6016ecad80f71cd6f3e479f9cf768",
+        "moon_pa_de440_200625.bpc": "60cd55aa401ea2ea97360636f567554bfe4e37bb829f901b4460a455dfaf783f"
+      }
+    },
+    "samples": [
+      {
+        "at_utc": "2026-11-14T12:00:00+00:00",
+        "et_tdb_seconds": 847929669.182721,
+        "sun_m": [
+          -75038118933.29095,
+          127269099612.6512,
+          -4016614048.9704533
+        ],
+        "earth_m": [
+          404120458.31454176,
+          -13568448.353949629,
+          27398667.433699463
+        ]
+      }
+    ]
+  },
+  "terrain": {
+    "datum_radius_m": 1737400.0,
+    "grid_projection": "south-polar gnomonic",
+    "sources": [
+      {
+        "filename": "LDEM_60S_240MPP_ADJ.TIF",
+        "sha256": "3f9663257b63022f2b0d5a623482ff3cadddceb91594a4e4ca14a94d8cec8b34",
+        "spacing_m": 240.0,
+        "bounds_m": [
+          -745200,
+          -751200,
+          743040,
+          737040
+        ]
+      },
+      {
+        "filename": "LDEM_80S_80MPP_ADJ.TIF",
+        "sha256": "82030dcbdd7c4bb0c7d858e9b4b293b9f2cda5a543ba31ec0f42784bd6beee5a",
+        "spacing_m": 80.0,
+        "bounds_m": [
+          -121920,
+          -127920,
+          120000,
+          114000
+        ]
+      },
+      {
+        "filename": "Site01_final_adj_5mpp_surf.tif",
+        "sha256": "3ba7b97cb00a2bcf21189c3aeb535f65afc21207154ab9f0d43c5bdc1f7e747e",
+        "spacing_m": 5.0,
+        "bounds_m": [
+          -18960,
+          -19920,
+          -3120,
+          -4080
+        ]
+      },
+      {
+        "filename": "Site04_final_adj_5mpp_surf.tif",
+        "sha256": "38ff70dbdf2f066c2cfa94a646c3a59d653ce7f6b4528b15fc1b43ee397ce758",
+        "spacing_m": 5.0,
+        "bounds_m": [
+          -8880,
+          -14880,
+          6960,
+          960
+        ]
+      }
+    ]
+  },
+  "grid": "grid.npz"
+}

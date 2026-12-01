@@ -118,7 +118,7 @@ def test_visibility_windows_locate_changes_within_one_second():
 
 def test_horizon_snapshot_equals_direct_snapshot_on_nasa_terrain():
     data_dir = Path(__file__).resolve().parents[2] / "DATA"
-    fixture = data_dir / "runs/shackleton-20261114T1200/summary.json"
+    fixture = Path(__file__).parent / "fixtures/shackleton-20261114T1200/summary.json"
     if not fixture.is_file():
         pytest.skip("Local NASA terrain and the archived Shackleton ephemeris are required.")
 

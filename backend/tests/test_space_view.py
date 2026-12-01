@@ -25,7 +25,7 @@ from lunascout.terrain.model import prepare_terrain
 from lunascout.terrain.tiles import TILE_BORDER, TILE_NODES, node_spacing_m, sample_tile
 
 _DATA_DIR = Path(__file__).resolve().parents[2] / "DATA"
-_FIXTURE = _DATA_DIR / "runs/shackleton-20261114T1200/summary.json"
+_FIXTURE = Path(__file__).parent / "fixtures/shackleton-20261114T1200/summary.json"
 _DEM_80M = _DATA_DIR / "raw/terrain/LDEM_80S_80MPP_ADJ.TIF"
 
 

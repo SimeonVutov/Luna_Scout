@@ -143,7 +143,7 @@ def test_queue_prioritizes_playhead_and_resumes_failed_run(tmp_path):
 
 def test_saved_shackleton_snapshot_matches_all_grid_arrays():
     data_dir = Path(__file__).resolve().parents[2] / "DATA"
-    fixture = data_dir / "runs/shackleton-20261114T1200"
+    fixture = Path(__file__).parent / "fixtures/shackleton-20261114T1200"
     if not (fixture / "summary.json").is_file():
         pytest.skip("Local NASA terrain and archived Shackleton fixture are required.")
 
