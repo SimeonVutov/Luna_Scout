@@ -125,6 +125,8 @@ sudo systemctl restart lunascout-api
 cli precompute
 ```
 
+Check the dry run before the `--yes` one. It should list `-83.9540, 58.8221` (Nobile Rim 2) with a run to delete; if it says there is nothing to delete, stop and check that `/etc/lunascout.env` sets `LUNASCOUT_DATA_DIR`. If `--yes` says the worker is running, wait ten seconds after stopping it and run it again. The deleted reference runs compute again, which takes hours on a small server, and their "Ready" labels return when they finish.
+
 ## What the public setting does
 
 The server runs in public mode (`LUNASCOUT_PUBLIC_MODE=1`, set in `/etc/lunascout.env`), because anyone on the internet can reach it:
