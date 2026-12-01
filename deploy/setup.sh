@@ -87,6 +87,8 @@ cp "$APP/deploy/lunascout-api.service" "$APP/deploy/lunascout-worker.service" \
   "$APP/deploy/lunascout-ephemeris-check.service" "$APP/deploy/lunascout-ephemeris-check.timer" \
   "$APP/deploy/lunascout-precompute.service" "$APP/deploy/lunascout-precompute.timer" /etc/systemd/system/
 sed "s/DOMAIN/$DOMAIN/g" "$APP/deploy/Caddyfile" > /etc/caddy/Caddyfile
+# Stop here rather than restart Caddy with a broken file, which would take the site down.
+caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 systemctl daemon-reload
 systemctl enable --now lunascout-api lunascout-worker
 systemctl restart lunascout-api lunascout-worker

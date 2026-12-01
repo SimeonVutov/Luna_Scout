@@ -10,10 +10,28 @@ www.DOMAIN {
 DOMAIN {
 	encode zstd gzip
 
+	# Browser protections. The site loads its own files and NASA Moon Trek photos only, and
+	# may not be shown inside another site's frame.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://trek.nasa.gov; connect-src 'self' https://trek.nasa.gov; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		-Server
+	}
+
 	# The API. Progress updates arrive as a stream, so responses must not be held back.
 	handle /api/* {
+		# Every request the site sends is a small JSON body.
+		request_body {
+			max_size 64KB
+		}
 		reverse_proxy 127.0.0.1:8000 {
 			flush_interval -1
+			# The rate limits count requests per visitor address, so the address the API sees is
+			# always the real one, never one a visitor wrote into the request.
+			header_up X-Forwarded-For {remote_host}
 		}
 	}
 
