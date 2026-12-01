@@ -29,6 +29,8 @@ export type ImageryEntry = {
   url: string;
   texture: Texture | null;
   failed: boolean;
+  /** The mosaic has no photo here (404), so asking again would never help. */
+  missing: boolean;
   users: number;
   priority: number;
 };
@@ -56,7 +58,7 @@ export class ImageryCache {
       return entry;
     }
 
-    const created: ImageryEntry = { url, texture: null, failed: false, users: 1, priority };
+    const created: ImageryEntry = { url, texture: null, failed: false, missing: false, users: 1, priority };
     entry = created;
     this.entries.set(url, created);
     this.queue.add({
@@ -70,14 +72,20 @@ export class ImageryCache {
 
   release(entry: ImageryEntry) {
     entry.users--;
-    if (entry.users > 0 || !entry.texture) return;
-    entry.texture.dispose();
-    this.entries.delete(entry.url);
+    if (entry.users > 0) return;
+    if (entry.texture) {
+      freeTexture(entry.texture);
+      this.entries.delete(entry.url);
+    } else if (entry.failed && !entry.missing) {
+      // A failed download (network or server error) is tried again the next time it is needed.
+      this.entries.delete(entry.url);
+    }
   }
 
   private async load(entry: ImageryEntry) {
     try {
       const response = await fetch(entry.url, { mode: "cors" });
+      entry.missing = response.status === 404;
       if (!response.ok) throw new Error(`Imagery tile ${response.status}`);
       const bitmap = await createImageBitmap(await response.blob());
 
@@ -98,6 +106,7 @@ export class ImageryCache {
     } catch {
       // Tiles outside a mosaic's coverage answer 404; the tile keeps its coarser photo.
       entry.failed = true;
+      if (entry.users === 0 && !entry.missing) this.entries.delete(entry.url);
     }
     this.onLoad();
   }
@@ -105,8 +114,14 @@ export class ImageryCache {
   dispose() {
     for (const entry of this.entries.values()) {
       entry.users = 0;
-      entry.texture?.dispose();
+      if (entry.texture) freeTexture(entry.texture);
     }
     this.entries.clear();
   }
+}
+
+/** Free a photo from the graphics card and its decoded pixels from memory. */
+function freeTexture(texture: Texture) {
+  texture.dispose();
+  (texture.image as ImageBitmap | null)?.close();
 }
