@@ -6,7 +6,7 @@ import { bestSpotPaint, contextPaint, earthPaint, gridCanvas, slopePaint, sunlig
 import type { Paint } from "../results/gridCanvas";
 import type { BestSpotLayer, ContextLayer } from "../results/mapLayers";
 
-export const MOON_RADIUS_M = 1_737_400;
+const MOON_RADIUS_M = 1_737_400;
 
 export function sunlightOverlay(site: Site, grid: SunlightGrid) {
   return gridOverlay(site, grid.offsets_m, sunlightPaint(grid, 149, 126));

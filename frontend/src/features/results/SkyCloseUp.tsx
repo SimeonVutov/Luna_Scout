@@ -21,7 +21,7 @@ function horizonAt(skyline: Skyline, azimuth: number) {
 }
 
 /** Fraction of the apparent disk above the horizon: points spread evenly over its area. */
-export function visibleDiskFraction(view: BodyView, skyline: Skyline) {
+function visibleDiskFraction(view: BodyView, skyline: Skyline) {
   if (view.azimuth_deg === null) return null;
   const radius = view.angular_radius_deg;
   const cosElevation = Math.max(0.05, Math.cos(view.elevation_deg * Math.PI / 180));

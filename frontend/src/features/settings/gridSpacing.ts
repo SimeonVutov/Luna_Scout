@@ -17,7 +17,7 @@ const CELLS_ACROSS_RADIUS = 10;
  *   s_min, s_max (FINEST_M, COARSEST_M) - Limits: below 5 m nothing finer than the 5 m terrain
  *   exists, and a big site at 20 m already has about 2,000 points, which is what a run can afford.
  */
-export function autoGridSpacing(radiusM: number) {
+function autoGridSpacing(radiusM: number) {
   const rounded = STEP_M * Math.floor(radiusM / (CELLS_ACROSS_RADIUS * STEP_M) + 0.5);
   return Math.min(COARSEST_M, Math.max(FINEST_M, rounded));
 }

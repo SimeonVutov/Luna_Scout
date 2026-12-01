@@ -1,5 +1,5 @@
 /** A job waiting to load. Lower `priority` loads sooner; `stale` jobs are dropped unstarted. */
-export type Job = {
+type Job = {
   priority: number;
   stale: () => boolean;
   run: () => Promise<void>;

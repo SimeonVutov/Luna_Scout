@@ -6,7 +6,7 @@ import type { Segment } from "./progressModel";
 
 const TICK_MS = 250;
 
-export type LiveProgress = {
+type LiveProgress = {
   segments: Segment[];
   stages: ReturnType<typeof advance>;
   /** Share of the whole bar that is filled, between 0 and 1. */

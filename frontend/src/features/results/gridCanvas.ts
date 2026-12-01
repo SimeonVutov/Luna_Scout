@@ -9,7 +9,7 @@ import { earthClass, earthColors, sunlightClass, sunlightColors } from "./sunlig
 export type Paint = (index: number) => readonly [number, number, number, number] | null;
 
 /** A painted grid and the distance from the site centre to the picture's edge, in metres. */
-export type PaintedGrid = { canvas: HTMLCanvasElement; halfWidthM: number };
+type PaintedGrid = { canvas: HTMLCanvasElement; halfWidthM: number };
 
 export function sunlightPaint(grid: SunlightGrid, alpha: number, shadowAlpha = alpha): Paint {
   return (index) => {

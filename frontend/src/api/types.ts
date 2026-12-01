@@ -88,7 +88,7 @@ export type Reading = {
   };
 };
 
-export type PeriodMetrics = {
+type PeriodMetrics = {
   sunlit_hours: Bounds;
   half_disk_sunlit_hours?: Bounds | null;
   incident_energy_kwh_m2: Bounds | null;
@@ -162,7 +162,7 @@ export type RunStatus = {
   progress?: RunProgress | null;
 };
 
-export type WorkerStatus = {
+type WorkerStatus = {
   running: boolean;
   pid: number | null;
   /** What the worker is doing right now, such as "Computing snapshots". */

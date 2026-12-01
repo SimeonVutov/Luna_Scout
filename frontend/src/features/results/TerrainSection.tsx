@@ -1,7 +1,7 @@
 import type { SiteInsight, TerrainSummary } from "../../api/types";
 import { decimal, wholePercent } from "./format";
 
-export type TerrainQuality = "fine" | "regional" | "coarse";
+type TerrainQuality = "fine" | "regional" | "coarse";
 
 function postings(summary: TerrainSummary) {
   return Object.entries(summary.detail_area_fractions)

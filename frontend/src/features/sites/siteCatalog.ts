@@ -76,7 +76,7 @@ const browserCatalog = {
   },
 };
 
-export const usesApiCatalog = import.meta.env.VITE_SITE_STORAGE === "api";
+const usesApiCatalog = import.meta.env.VITE_SITE_STORAGE === "api";
 export const siteCatalog = usesApiCatalog
   ? { list: listSites, create: createSite, update: updateSite, remove: removeSite }
   : browserCatalog;

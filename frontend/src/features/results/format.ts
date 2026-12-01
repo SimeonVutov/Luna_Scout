@@ -27,7 +27,7 @@ export function windowTime(iso: string) {
   return `${dateLabel(time)} ${clockLabel(time)}`;
 }
 
-export function formatDuration(milliseconds: number) {
+function formatDuration(milliseconds: number) {
   const minutes = Math.max(0, Math.round(milliseconds / 60_000));
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
@@ -40,7 +40,7 @@ export function longestLabel(window: LongestWindow | null | undefined) {
   return `${window.truncated ? "≥ " : ""}${decimal.format(window.hours)} h`;
 }
 
-export type Countdown = { state: Visibility; text: string | null };
+type Countdown = { state: Visibility; text: string | null };
 
 /**
  * The state at `at` and the time until it changes, from exact centre windows.

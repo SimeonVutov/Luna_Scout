@@ -39,7 +39,7 @@ const detailDataRadius = 136_526;
 /** Width over which the sharp photo fades into the base photo at the edge of its data. */
 const detailFeatherWidth = 6_000;
 export const globalExtent = [-180, -90, 180, 90];
-export const globalLayer = "LRO_WAC_Mosaic_Global_303ppd_v02";
+const globalLayer = "LRO_WAC_Mosaic_Global_303ppd_v02";
 
 /** NASA Moon Trek's global geographic pyramid has two columns and one row at level zero. */
 export function globalImagery() {

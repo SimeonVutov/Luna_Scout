@@ -20,13 +20,13 @@ const POLE_VIEW_KM = 4200;
 const FAR_KM = 4e8;
 const MAX_ANISOTROPY = 4;
 
-export type SceneSite = LabelSite;
+type SceneSite = LabelSite;
 export type { Sky };
 
 /** The simulation's result grid as a picture, and how far it reaches from its site's centre. */
-export type ResultGrid = { site: SiteSpec; canvas: HTMLCanvasElement; halfWidthM: number };
+type ResultGrid = { site: SiteSpec; canvas: HTMLCanvasElement; halfWidthM: number };
 
-export type SceneCallbacks = {
+type SceneCallbacks = {
   onView: (view: RigView) => void;
   onSelect: (id: string) => void;
   onProblem: (message: string | null) => void;

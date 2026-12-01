@@ -6,7 +6,7 @@ import type { Slot } from "./slots";
 /** Everything a scorecard row can read for one site. */
 export type RowData = { period: PeriodSummary | null; context: SiteContext | null; insight: SiteInsight | null; siteMap: SiteMap | null; ice: SiteIceSummary | null };
 
-export type ScoreRow = {
+type ScoreRow = {
   label: string;
   /** Which value is better; "none" for facts that are neither good nor bad on their own. */
   better: "higher" | "lower" | "none";
@@ -16,7 +16,7 @@ export type ScoreRow = {
   text: (data: RowData) => string;
 };
 
-export type ScoreGroup = {
+type ScoreGroup = {
   title: string;
   /** What the group's numbers cover. May depend on the standards a run's results used. */
   note: (siteMap: SiteMap | null) => string;

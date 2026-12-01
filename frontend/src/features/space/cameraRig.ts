@@ -21,7 +21,7 @@ const MAX_PAN_PER_PIXEL = 0.0045;
 /** How strongly the wheel zooms: the distance or field of view scales by exp(k·scroll). */
 const ZOOM_PER_SCROLL_PX = 0.0012;
 
-export type RigMode = "orbit" | "stand";
+type RigMode = "orbit" | "stand";
 
 export type RigView = {
   mode: RigMode;
@@ -37,7 +37,7 @@ export type RigView = {
   pitchDeg: number;
 };
 
-export type Destination = {
+type Destination = {
   up: Vector3;
   /** Ground direction that should point up the screen; kept from the current view if absent. */
   forward?: Vector3;

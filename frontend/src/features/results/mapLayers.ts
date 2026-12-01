@@ -5,7 +5,7 @@ export type MapLayer =
   | "bestSun" | "bestEarth" | "bestBoth";
 
 /** Layers that mark the best spots of a site over the whole run. */
-export const bestSpotLayers = ["bestSun", "bestEarth", "bestBoth"] as const;
+const bestSpotLayers = ["bestSun", "bestEarth", "bestBoth"] as const;
 export type BestSpotLayer = (typeof bestSpotLayers)[number];
 
 export function isBestSpotLayer(layer: MapLayer): layer is BestSpotLayer {
@@ -13,7 +13,7 @@ export function isBestSpotLayer(layer: MapLayer): layer is BestSpotLayer {
 }
 
 /** Layers that come from NASA's long-term maps rather than from the simulation. */
-export const contextLayers = ["averageSunlight", "averageEarth", "permanentShadow", "skyOpenness"] as const;
+const contextLayers = ["averageSunlight", "averageEarth", "permanentShadow", "skyOpenness"] as const;
 export type ContextLayer = (typeof contextLayers)[number];
 
 export function isContextLayer(layer: MapLayer): layer is ContextLayer {

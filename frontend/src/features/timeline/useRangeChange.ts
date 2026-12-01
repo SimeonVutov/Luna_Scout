@@ -18,7 +18,7 @@ export type MissingResults = {
  * What the user is being asked. `changesDates` is true when the question comes with new dates for
  * the timeline, which can be kept as they were; false when it is about the dates already shown.
  */
-export type PendingRange = { range: TimeRange; missing: MissingResults[]; changesDates: boolean };
+type PendingRange = { range: TimeRange; missing: MissingResults[]; changesDates: boolean };
 
 type Inputs = {
   sites: Site[];
