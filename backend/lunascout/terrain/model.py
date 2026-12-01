@@ -163,6 +163,11 @@ class Terrain:
         """Trace a unit ray from within the terrain shell. Return a mesh status."""
         return mesh.trace(origin_m, direction, self._depths, self._geometry)
 
+    def has_gaps(self) -> bool:
+        """Whether any grid has cells with no data. Results computed before a coarser grid answered
+        for those cells hold unresolved rays there."""
+        return any(bool(np.isnan(grid).any()) for grid in self._depths)
+
     def trace_rays(self, origins_m: FloatArray, directions: FloatArray) -> NDArray[np.int8]:
         """Trace an array of unit directions (points, rays, XYZ) from shared origins."""
         return mesh.trace_rays(origins_m, directions, self._depths, self._geometry)

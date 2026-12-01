@@ -49,6 +49,8 @@ def main() -> None:
             _fetch_data(arguments.data_dir)
         elif arguments.command == "precompute":
             _precompute(arguments)
+        elif arguments.command == "purge-terrain-gaps":
+            _purge_terrain_gaps(arguments)
         elif arguments.command == "check-ephemeris":
             if not _check_ephemeris(arguments):
                 sys.exit(1)
@@ -89,6 +91,12 @@ def _argument_parser() -> argparse.ArgumentParser:
     precompute.add_argument(
         "--through", dest="last_day", type=date.fromisoformat, help="Last UTC day (default: end of next month)"
     )
+
+    purge = commands.add_parser(
+        "purge-terrain-gaps",
+        help="Delete the results of site centres whose finest terrain grid has empty cells, so they are recomputed.",
+    )
+    purge.add_argument("--yes", action="store_true", help="Delete. Without it, only list what would be deleted.")
 
     check = commands.add_parser(
         "check-ephemeris",
@@ -266,6 +274,66 @@ def _precompute(arguments: argparse.Namespace) -> None:
     print(f"Precomputing {first_day} to {last_day}:")
     for line in precompute_reference_sites(arguments.data_dir, queue, first_day, last_day):
         print(f"  {line}")
+
+
+def _purge_terrain_gaps(arguments: argparse.Namespace) -> None:
+    """Delete results computed before a coarser grid answered for empty cells of a finer one.
+
+    A site centre is affected when the terrain around it has a grid with empty cells. Its runs, of
+    every radius, and its horizon maps are deleted; everything else is kept. The reference sites
+    are queued again by `precompute`, and visitors' sites compute again when asked.
+    """
+    from .jobs.scheduler import RunQueue
+    from .simulation.frames import MAX_SITE_RADIUS_M
+    from .terrain.horizon import purge_horizons, site_label
+
+    queue = RunQueue(arguments.data_dir)
+    queue.initialize()
+    if arguments.yes and queue.worker_status().running:
+        raise SystemExit("The worker is running. Stop it first (sudo systemctl stop lunascout-worker), then run this again.")
+
+    found = False
+    for latitude_deg, longitude_deg in queue.centres():
+        try:
+            terrain = prepare_terrain(arguments.data_dir, SiteFootprint(latitude_deg, longitude_deg, MAX_SITE_RADIUS_M))
+        except TerrainError:
+            continue  # No terrain here, so nothing was computed from a grid with gaps.
+        if not terrain.has_gaps():
+            continue
+
+        # Only runs whose saved frames hold unresolved results are out of date. The horizon maps at the
+        # centre are cleared too: they are cheap to build again, and one may have been built around a gap.
+        found = True
+        runs = queue.runs_at(latitude_deg, longitude_deg)
+        stale = [run_id for run_id in runs if _has_unresolved_results(queue.directory / run_id)]
+        where = f"{latitude_deg:.4f}, {longitude_deg:.4f}"
+        if not arguments.yes:
+            print(f"Would delete {len(stale)} of {len(runs)} runs, and the horizon maps, at {where}")
+            continue
+
+        maps = purge_horizons(arguments.data_dir / "cache" / "horizons", site_label(latitude_deg, longitude_deg))
+        print(f"Deleted {queue.purge_runs(stale)} of {len(runs)} runs and {maps} horizon maps at {where}")
+
+    if not found:
+        print("No site centre has a terrain grid with empty cells. Nothing to delete.")
+    elif not arguments.yes:
+        print("Nothing was deleted. Run again with --yes to delete.")
+
+
+def _has_unresolved_results(run_directory: Path) -> bool:
+    """Whether any saved frame of a run leaves a grid point's Sun or Earth visibility uncertain.
+
+    An unresolved ray counts only towards the upper bound, so the two bounds differ exactly where
+    one occurred. The bounds cover every grid point; the rays saved for the 3D view only a few.
+    """
+    for frame in sorted((run_directory / "snapshots").glob("*.npz")):
+        with np.load(frame) as saved:
+            for quantity in ("visible_sun_fraction", "earth_visible_fraction"):
+                lower, upper = f"{quantity}_lower", f"{quantity}_upper"
+                # Points outside the site are NaN in both, and NaN > NaN is false.
+                if lower in saved.files and (saved[upper] > saved[lower]).any():
+                    return True
+    return False
 
 
 def _end_of_next_month(day: date) -> date:

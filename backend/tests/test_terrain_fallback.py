@@ -6,6 +6,7 @@ A 5 m LOLA tile reprojected onto the south-polar grid leaves empty cells along i
 
 import numpy as np
 
+from lunascout.science_cli import _has_unresolved_results
 from lunascout.simulation.frames import MOON_RADIUS_M
 from lunascout.terrain import mesh
 from lunascout.terrain.horizon import build_horizons
@@ -63,3 +64,25 @@ def test_a_ray_with_no_data_in_any_grid_stays_unknown():
     statuses, _ = terrain.trace_hits(_POLE_OBSERVER, np.array([[[0.0, 1.0, 0.0]]]))
 
     assert statuses[0, 0] == mesh.UNKNOWN
+
+
+def test_a_terrain_knows_whether_any_of_its_grids_has_empty_cells():
+    flat = _level("flat", _COARSE_SPACING_M, _COARSE_HALF_WIDTH_M, lambda east, north: np.zeros_like(east))
+
+    assert not Terrain((flat[1],), (flat[0],), np.array([flat[2]])).has_gaps()
+    assert _terrain_with_a_gap_in_the_fine_grid().has_gaps()
+
+
+def test_a_run_is_out_of_date_only_when_a_saved_frame_leaves_a_point_uncertain(tmp_path):
+    def save(run: str, upper_inside: float):
+        folder = tmp_path / run / "snapshots"
+        folder.mkdir(parents=True)
+        lower = np.array([[np.nan, 0.0]])  # one point outside the site, one inside
+        np.savez(folder / "0.npz", visible_sun_fraction_lower=lower, visible_sun_fraction_upper=np.array([[np.nan, upper_inside]]))
+
+    save("resolved", 0.0)
+    save("uncertain", 0.9)
+
+    assert not _has_unresolved_results(tmp_path / "resolved")
+    assert _has_unresolved_results(tmp_path / "uncertain")
+    assert not _has_unresolved_results(tmp_path / "never-computed")

@@ -432,6 +432,29 @@ class RunQueue:
         self._delete_run_files(doomed)
         return len(doomed)
 
+    def centres(self) -> list[tuple[float, float]]:
+        """Every site centre a run exists for, whatever its radius and whoever asked for it."""
+        with self._connection() as db:
+            plans = [RunPlan.model_validate_json(row["plan"]) for row in db.execute("SELECT plan FROM runs").fetchall()]
+        return sorted({(plan.site.latitude_deg, plan.site.longitude_deg) for plan in plans})
+
+    def runs_at(self, latitude_deg: float, longitude_deg: float) -> list[str]:
+        """Every run at one site centre, of every radius, the server's own precomputed ones included."""
+        with self._connection() as db:
+            return [
+                row["run_id"]
+                for row in db.execute("SELECT run_id, plan FROM runs").fetchall()
+                if _same_centre(RunPlan.model_validate_json(row["plan"]), latitude_deg, longitude_deg)
+            ]
+
+    def purge_runs(self, run_ids: Sequence[str]) -> int:
+        """Delete these runs and their snapshot files, whoever asked for them. Used when their results
+        are known to be out of date. Files shared with a run that stays are kept for it."""
+        with self._connection() as db:
+            doomed = self._remove_runs(db, run_ids)
+        self._delete_run_files(doomed)
+        return len(doomed)
+
     def keep_site(self, latitude_deg: float, longitude_deg: float, radius_m: float) -> int:
         """Hide a deleted site's runs but keep their results, so the site can be restored later.
 
@@ -1027,6 +1050,11 @@ def _use_write_ahead_log(db: sqlite3.Connection) -> None:
             if "locked" not in str(exc) or attempt == _WAL_ATTEMPTS - 1:
                 raise
             sleep(0.1)
+
+def _same_centre(plan: RunPlan, latitude_deg: float, longitude_deg: float) -> bool:
+    site = plan.site
+    return abs(site.latitude_deg - latitude_deg) < 1e-9 and abs(site.longitude_deg - longitude_deg) < 1e-9
+
 
 def _same_site(plan: RunPlan, latitude_deg: float, longitude_deg: float, radius_m: float) -> bool:
     site = plan.site

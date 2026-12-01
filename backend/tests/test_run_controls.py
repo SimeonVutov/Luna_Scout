@@ -174,3 +174,33 @@ def test_lookup_says_how_long_the_missing_part_should_take(tmp_path):
     # Nothing known costs more than half known.
     nothing = queue.lookup(_hourly_plan(START, 48, solar_disk_samples=10))
     assert nothing.reusable_samples == 0 and nothing.estimated_seconds > two_days.estimated_seconds
+
+
+def test_purging_the_runs_at_a_centre_covers_every_radius_and_the_servers_own_runs_but_nothing_elsewhere(tmp_path):
+    from lunascout.simulation.frames import SiteFootprint
+
+    queue = _queue(tmp_path)
+    base = _hourly_plan(START, 3)
+    here, there = (-85.0, 20.0), (-88.0, 100.0)
+    runs = {
+        "server's own, 500 m": (here, 500, True),
+        "visitor's, 50 m": (here, 50, False),
+        "elsewhere": (there, 500, False),
+    }
+    plans = {
+        name: base.model_copy(update={"site": SiteFootprint(*centre, radius)})
+        for name, (centre, radius, _) in runs.items()
+    }
+    for name, plan in plans.items():
+        queue.submit(plan, session="server" if runs[name][2] else "browser", background=runs[name][2])
+    _compute_all(queue, plans["visitor's, 50 m"])
+
+    assert queue.centres() == [there, here]
+    assert sorted(queue.runs_at(*here)) == sorted([plans["server's own, 500 m"].identity(), plans["visitor's, 50 m"].identity()])
+    assert queue.purge_runs(queue.runs_at(*here)) == 2
+
+    assert queue.status(plans["server's own, 500 m"].identity()) is None
+    assert queue.status(plans["visitor's, 50 m"].identity()) is None
+    assert not (tmp_path / plans["visitor's, 50 m"].identity()).exists()
+    assert queue.status(plans["elsewhere"].identity()) is not None
+    assert queue.centres() == [there]
