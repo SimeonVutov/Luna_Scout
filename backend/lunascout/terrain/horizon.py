@@ -102,9 +102,9 @@ def site_label(latitude_deg: float, longitude_deg: float) -> str:
     return f"{latitude_deg:.9f},{longitude_deg:.9f}"
 
 
-def purge_horizons(cache_dir: Path, label: str) -> int:
-    """Delete the cached horizon maps built for one site centre; returns how many files were removed."""
-    removed = 0
+def horizon_files(cache_dir: Path, label: str) -> list[Path]:
+    """The cached horizon maps built for one site centre."""
+    found = []
     for path in cache_dir.glob("*.npz"):
         try:
             with np.load(path, allow_pickle=False) as saved:
@@ -112,9 +112,16 @@ def purge_horizons(cache_dir: Path, label: str) -> int:
         except (OSError, ValueError):
             continue
         if matches:
-            path.unlink(missing_ok=True)
-            removed += 1
-    return removed
+            found.append(path)
+    return found
+
+
+def purge_horizons(cache_dir: Path, label: str) -> int:
+    """Delete the cached horizon maps built for one site centre; returns how many files were removed."""
+    found = horizon_files(cache_dir, label)
+    for path in found:
+        path.unlink(missing_ok=True)
+    return len(found)
 
 
 def saved_point_count(cache_dir: Path, label: str) -> int:

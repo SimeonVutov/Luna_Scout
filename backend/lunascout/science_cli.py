@@ -285,7 +285,7 @@ def _purge_terrain_gaps(arguments: argparse.Namespace) -> None:
     """
     from .jobs.scheduler import RunQueue
     from .simulation.frames import MAX_SITE_RADIUS_M
-    from .terrain.horizon import purge_horizons, site_label
+    from .terrain.horizon import horizon_files, purge_horizons, site_label
 
     queue = RunQueue(arguments.data_dir)
     queue.initialize()
@@ -307,11 +307,12 @@ def _purge_terrain_gaps(arguments: argparse.Namespace) -> None:
         runs = queue.runs_at(latitude_deg, longitude_deg)
         stale = [run_id for run_id in runs if _has_unresolved_results(queue.directory / run_id)]
         where = f"{latitude_deg:.4f}, {longitude_deg:.4f}"
+        cache, label = arguments.data_dir / "cache" / "horizons", site_label(latitude_deg, longitude_deg)
         if not arguments.yes:
-            print(f"Would delete {len(stale)} of {len(runs)} runs, and the horizon maps, at {where}")
+            print(f"Would delete {len(stale)} of {len(runs)} runs and {len(horizon_files(cache, label))} horizon maps at {where}")
             continue
 
-        maps = purge_horizons(arguments.data_dir / "cache" / "horizons", site_label(latitude_deg, longitude_deg))
+        maps = purge_horizons(cache, label)
         print(f"Deleted {queue.purge_runs(stale)} of {len(runs)} runs and {maps} horizon maps at {where}")
 
     if not found:
