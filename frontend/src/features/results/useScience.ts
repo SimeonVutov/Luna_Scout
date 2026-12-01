@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { cancelRun, lookupRun, pauseRun, prioritizeRuns, resumeRun, runEvents, runSeries, runSnapshot, runStatus, submitRun } from "../../api/client";
-import type { ChosenOptions, FramePayload, Reading, RunStatus, Site, TimeRange } from "../../api/types";
+import { cancelRun, lookupRun, pauseRun, prioritizeRuns, resumeRun, runEvents, runSnapshot, runStatus, submitRun } from "../../api/client";
+import type { ChosenOptions, FramePayload, RunStatus, Site, TimeRange } from "../../api/types";
 import { resolveOptions } from "../settings/gridSpacing";
 
 const storageKey = "lunascout.runs.v1";
@@ -268,22 +268,4 @@ export function useRunOutput(run: RunStatus | null, index: number) {
     frame: (current ?? retained)?.value ?? null,
     error: frameError?.key === key ? frameError.message : null,
   };
-}
-
-export function useRunSeries(run: RunStatus | null) {
-  const [series, setSeries] = useState<{ id: string; values: Reading[] } | null>(null);
-  const id = run?.run_id;
-  const frameCount = run?.ready_indices.length ?? 0;
-  useEffect(() => {
-    if (!id || !frameCount) return;
-    const controller = new AbortController();
-    void runSeries(id, controller.signal).then((values) => {
-      if (!controller.signal.aborted) setSeries({ id, values });
-    }).catch(() => {
-      // The chart is optional while the selected frame still loads independently.
-    });
-    return () => controller.abort();
-  }, [id, frameCount]);
-
-  return series?.id === id ? series?.values ?? [] : [];
 }

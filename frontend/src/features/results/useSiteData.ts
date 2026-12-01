@@ -1,5 +1,6 @@
 import type { RunStatus, ChosenOptions, Site } from "../../api/types";
-import { useRunOutput, useRunSeries } from "./useScience";
+import { useRunSeries } from "./useRunSeries";
+import { useRunOutput } from "./useScience";
 import { useSiteContext } from "./useSiteContext";
 import { useSiteIce } from "./useSiteIce";
 import { useSiteInsight } from "./useSiteInsight";
