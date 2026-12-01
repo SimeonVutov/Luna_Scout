@@ -675,11 +675,13 @@ class RunQueue:
             ))
         return result
 
-    def drop_superseded_background(self, plan: RunPlan, session: str) -> int:
-        """Delete older precomputed runs of the same physics whose dates `plan` covers.
+    def drop_superseded_background(self, plan: RunPlan, session: str, *, ended_before: datetime | None = None) -> int:
+        """Delete older precomputed runs of the same physics whose dates `plan` covers, and those
+        that ended before `ended_before`.
 
-        Called after `plan` was submitted, which copied their samples, so nothing is lost. A run
-        that anyone besides `session` (the precompute) asked for is kept.
+        Called after `plan` was submitted, which copied the samples of the covered runs, so
+        nothing is lost there; runs that ended long ago are past their keeping time. A run that
+        anyone besides `session` (the precompute) asked for is kept.
         """
         with self._connection() as db:
             doomed = []
@@ -693,7 +695,9 @@ class RunQueue:
                 (plan.physics_key(), plan.identity(), session),
             ).fetchall():
                 other = RunPlan.model_validate_json(row["plan"])
-                if plan.start_utc <= other.start_utc and other.end_utc <= plan.end_utc:
+                covered = plan.start_utc <= other.start_utc and other.end_utc <= plan.end_utc
+                expired = ended_before is not None and other.end_utc <= ended_before
+                if covered or expired:
                     doomed.append(row["run_id"])
             removed = self._remove_runs(db, doomed)
         self._delete_run_files(removed)

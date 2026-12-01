@@ -39,17 +39,30 @@ def reference_plan(data_dir: Path, site: ReferenceSite, first_day: date, last_da
     return plan_for_request(data_dir, spec)
 
 
+# Past precomputed months stay this long, for visitors who look back; older ones are deleted.
+KEEP_MONTHS = 6
+
+
+def _months_before(day: date, months: int) -> date:
+    """The first of the month `months` months before `day`'s month."""
+    index = day.year * 12 + day.month - 1 - months
+    return date(index // 12, index % 12 + 1, 1)
+
+
 def precompute_reference_sites(data_dir: Path, queue: RunQueue, first_day: date, last_day: date) -> list[str]:
     """Queue every reference site for these days as background work; returns one line per site.
 
     Only the samples no earlier run has computed are left for the worker. Older precomputed runs
-    inside the new range are deleted, since their samples were just copied.
+    inside the new range are deleted, since their samples were just copied, and so are those that
+    ended more than `KEEP_MONTHS` months before the new range starts.
     """
+    kept_from = _months_before(first_day, KEEP_MONTHS)
+    ended_before = datetime(kept_from.year, kept_from.month, kept_from.day, tzinfo=UTC)
     report = []
     for site in REFERENCE_SITES:
         plan = reference_plan(data_dir, site, first_day, last_day)
         status = queue.submit(plan, session=PRECOMPUTE_OWNER, background=True)
-        dropped = queue.drop_superseded_background(plan, PRECOMPUTE_OWNER)
+        dropped = queue.drop_superseded_background(plan, PRECOMPUTE_OWNER, ended_before=ended_before)
         report.append(
             f"{site.name}: {status.completed_samples} of {status.total_samples} samples ready"
             + (f", replaced {dropped} older run(s)" if dropped else "")

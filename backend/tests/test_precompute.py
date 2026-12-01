@@ -113,3 +113,27 @@ def test_deleting_a_saved_site_never_touches_the_precomputed_runs_at_its_centre(
     # Removing the site's results outright leaves the precompute alone too.
     assert queue.purge_site(site.latitude_deg, site.longitude_deg, site.radius_m) == 1
     assert queue.status(background.identity()) is not None
+
+
+def test_precomputed_runs_are_kept_six_months_and_runs_visitors_asked_for_stay(tmp_path):
+    from lunascout.api.precompute import KEEP_MONTHS, _months_before
+
+    queue = RunQueue(tmp_path)
+    queue.initialize()
+    months = {start: _hourly_plan(datetime(start.year, start.month, 1, tzinfo=UTC), 24) for start in (
+        date(2026, 4, 1), date(2026, 5, 1), date(2026, 6, 1), date(2026, 7, 1), date(2026, 11, 1))}
+    for plan in months.values():
+        queue.submit(plan, session="precompute", background=True)
+    # A visitor also asked for April, so it stays whatever its age.
+    queue.submit(months[date(2026, 4, 1)], session="visitor-123")
+
+    december = _hourly_plan(START, 24)
+    queue.submit(december, session="precompute", background=True)
+    kept_from = _months_before(START.date(), KEEP_MONTHS)
+    assert kept_from == date(2026, 6, 1)
+    ended_before = datetime(kept_from.year, kept_from.month, kept_from.day, tzinfo=UTC)
+
+    assert queue.drop_superseded_background(december, "precompute", ended_before=ended_before) == 1
+    remaining = {start for start, plan in months.items() if queue.status(plan.identity()) is not None}
+    assert remaining == {date(2026, 4, 1), date(2026, 6, 1), date(2026, 7, 1), date(2026, 11, 1)}
+    assert _months_before(date(2027, 3, 15), 6) == date(2026, 9, 1)

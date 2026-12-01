@@ -90,7 +90,7 @@ journalctl -u caddy -n 50
 
 ## Precomputed reference sites
 
-A weekly timer queues NASA's reference sites, from the first of the current month to the end of the next, with the website's default settings. The worker computes them only while no visitor's simulation is waiting, and runs at a lower CPU priority than the API, so the website stays responsive. The first pass builds a terrain horizon map for each of the 15 sites, then computes each day; expect it to take hours on this machine. Progress shows in the Activity menu. To queue it now, or for other dates:
+A weekly timer queues NASA's reference sites, from the first of the current month to the end of the next, with the website's default settings. Past months are kept for six months, for visitors who look back, and then deleted, unless a visitor's own run still uses them. The worker computes them only while no visitor's simulation is waiting, and runs at a lower CPU priority than the API, so the website stays responsive. The first pass builds a terrain horizon map for each of the 15 sites, then computes each day; expect it to take hours on this machine. Progress shows in the Activity menu. To queue it now, or for other dates:
 
 ```sh
 sudo systemctl start lunascout-precompute
