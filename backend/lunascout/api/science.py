@@ -267,6 +267,7 @@ def science_router(data_dir: Path, queue: RunQueue, public: PublicMode = PublicM
         mast_height_m: Annotated[float, Query(ge=0)] = 2,
     ) -> SiteInsight:
         """Terrain detail, slope and skyline for a site. Independent of time."""
+        public.check_grid(spec.radius_m, grid_spacing_m)
         try:
             site = SiteFootprint(spec.latitude_deg, spec.longitude_deg, spec.radius_m)
             settings = SimulationSettings(

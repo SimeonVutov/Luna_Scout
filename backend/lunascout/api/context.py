@@ -13,6 +13,7 @@ from ..simulation.engine import SimulationSettings, grid_half_width
 from ..simulation.frames import FloatArray, SiteFootprint, site_directions
 from ..terrain.context_maps import CONTEXT_FILES, polar_xy_m, sample_context_map
 from .models import SiteSpec
+from .public import PublicMode
 
 logger = logging.getLogger(__name__)
 _CACHED_SITES = 24
@@ -42,7 +43,7 @@ class SiteContext(BaseModel):
     summary: ContextSummary
 
 
-def context_router(data_dir: Path) -> APIRouter:
+def context_router(data_dir: Path, public: PublicMode) -> APIRouter:
     router = APIRouter(prefix="/api")
     lock = Lock()
     cache: OrderedDict[tuple[SiteFootprint, float], SiteContext] = OrderedDict()
@@ -50,6 +51,7 @@ def context_router(data_dir: Path) -> APIRouter:
     @router.post("/terrain/context")
     def terrain_context(spec: SiteSpec, grid_spacing_m: float = Query(20, gt=0)) -> SiteContext:
         """NASA's long-term illumination, Earth visibility, shadow and sky maps over a site."""
+        public.check_grid(spec.radius_m, grid_spacing_m)
         try:
             site = SiteFootprint(spec.latitude_deg, spec.longitude_deg, spec.radius_m)
             key = (site, grid_spacing_m)

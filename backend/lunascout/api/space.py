@@ -33,6 +33,7 @@ from ..terrain import mesh
 from ..terrain.model import Terrain, TerrainError, prepare_terrain
 from ..terrain.tiles import MAX_TILE_LEVEL, load_tile
 from .models import SiteSpec
+from .public import PublicMode
 
 logger = logging.getLogger(__name__)
 
@@ -179,7 +180,7 @@ def _tile_pool() -> ProcessPoolExecutor:
     return ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"))
 
 
-def space_router(data_dir: Path, queue: RunQueue) -> APIRouter:
+def space_router(data_dir: Path, queue: RunQueue, public: PublicMode) -> APIRouter:
     router = APIRouter(prefix="/api")
     service = _SkyService(data_dir)
     tiles = _tile_pool()
@@ -254,6 +255,7 @@ def space_router(data_dir: Path, queue: RunQueue) -> APIRouter:
     @router.post("/terrain/rays")
     def site_rays(spec: RaysSpec) -> SiteRays:
         """Trace the Sun and Earth disk rays at a site's centre for one sample time."""
+        public.check_grid(spec.site.radius_m, spec.grid_spacing_m, spec.solar_disk_samples)
         first, samples = _load_batch(
             service, spec.start_utc, spec.end_utc, spec.integration_minutes, spec.index
         )

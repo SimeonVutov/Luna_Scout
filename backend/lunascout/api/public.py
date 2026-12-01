@@ -43,6 +43,9 @@ class PublicMode:
     # 500 m radius at 20 m has 1,963; the same site at 10 m would have four times as many.
     max_grid_points: int = 2500
     max_solar_disk_samples: int = 61
+    # The smallest steps the website offers: a sample every 5 minutes and a snapshot every hour.
+    min_integration_minutes: int = 5
+    min_snapshot_minutes: int = 60
     # Visitors' runs waiting or running at once, across the server. The single worker handles them
     # one after another; runs already covered by stored results are not counted.
     max_unfinished_runs: int = 20
@@ -65,19 +68,31 @@ class PublicMode:
             raise HTTPException(422, "The public server needs the site's position with the request.")
         if spec.end_utc - spec.start_utc > self.max_range:
             raise HTTPException(422, f"The public server allows at most {self.max_range.days} days per run.")
-        if spec.grid_spacing_m < self.min_grid_spacing_m:
-            raise HTTPException(422, f"The public server needs a grid spacing of at least {self.min_grid_spacing_m:g} m.")
-        # Grid points: n ≈ π (r/s)²
-        #   r (spec.site.radius_m) - Site radius in metres; s (spec.grid_spacing_m) - Grid spacing in metres.
-        points = math.pi * (spec.site.radius_m / spec.grid_spacing_m) ** 2
-        if points > self.max_grid_points:
-            raise HTTPException(422, f"The public server allows at most {self.max_grid_points:,} grid points per run. Increase the grid spacing.")
-        if spec.solar_disk_samples > self.max_solar_disk_samples:
-            raise HTTPException(422, f"The public server allows at most {self.max_solar_disk_samples} Sun disk samples.")
+        if spec.integration_minutes is not None and spec.integration_minutes < self.min_integration_minutes:
+            raise HTTPException(422, f"The public server samples at most every {self.min_integration_minutes} minutes.")
+        if spec.snapshot_minutes < self.min_snapshot_minutes:
+            raise HTTPException(422, f"The public server saves at most one snapshot every {self.min_snapshot_minutes} minutes.")
+        self.check_grid(spec.site.radius_m, spec.grid_spacing_m, spec.solar_disk_samples)
 
         # A run that already exists is only reused, which costs nothing, so it is never refused.
         if unfinished_runs is not None and unfinished_runs >= self.max_unfinished_runs:
             raise HTTPException(429, "The server is busy with other simulations. Try again in a few minutes.")
+
+
+    def check_grid(self, radius_m: float, grid_spacing_m: float, solar_disk_samples: int | None = None) -> None:
+        """Refuse a site grid too fine for a public server: for a run, or for terrain detail."""
+        if not self.enabled:
+            return
+
+        if grid_spacing_m < self.min_grid_spacing_m:
+            raise HTTPException(422, f"The public server needs a grid spacing of at least {self.min_grid_spacing_m:g} m.")
+        # Grid points: n ≈ π (r/s)²
+        #   r (radius_m) - Site radius in metres; s (grid_spacing_m) - Grid spacing in metres.
+        points = math.pi * (radius_m / grid_spacing_m) ** 2
+        if points > self.max_grid_points:
+            raise HTTPException(422, f"The public server allows at most {self.max_grid_points:,} grid points per site. Increase the grid spacing.")
+        if solar_disk_samples is not None and solar_disk_samples > self.max_solar_disk_samples:
+            raise HTTPException(422, f"The public server allows at most {self.max_solar_disk_samples} Sun disk samples.")
 
 
 class RequestLimiter:

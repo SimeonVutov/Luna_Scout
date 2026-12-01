@@ -42,11 +42,11 @@ def create_app(data_dir: Path | None = None) -> FastAPI:
     if public.enabled:
         app.add_middleware(RateLimitMiddleware, limiter=default_limiter())
     app.include_router(science_router(catalog_path, queue, public))
-    app.include_router(context_router(catalog_path))
+    app.include_router(context_router(catalog_path, public))
     app.include_router(ice_router(catalog_path))
     app.include_router(precompute_router(catalog_path, queue))
     app.include_router(site_map_router(queue))
-    app.include_router(space_router(catalog_path, queue))
+    app.include_router(space_router(catalog_path, queue, public))
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

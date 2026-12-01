@@ -61,6 +61,32 @@ def test_a_public_server_allows_fine_grids_only_for_small_sites():
         assert error.value.status_code == 422
 
 
+
+def test_a_public_server_refuses_time_steps_finer_than_the_website_offers():
+    public = PublicMode(enabled=True)
+    public.check_run(_spec(integration_minutes=5, snapshot_minutes=60), unfinished_runs=0)
+
+    for refused in (_spec(integration_minutes=1), _spec(snapshot_minutes=1, integration_minutes=1), _spec(snapshot_minutes=30)):
+        with pytest.raises(HTTPException) as error:
+            public.check_run(refused, unfinished_runs=0)
+        assert error.value.status_code == 422
+
+
+def test_terrain_detail_requests_have_the_same_grid_limits_as_runs(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from lunascout.api.main import create_app
+
+    monkeypatch.setenv("LUNASCOUT_PUBLIC_MODE", "1")
+    site = {"name": "t", "latitude_deg": -89.5, "longitude_deg": 10, "radius_m": 500}
+    with TestClient(create_app(tmp_path)) as client:
+        for route in ("/api/terrain/insight", "/api/terrain/context"):
+            assert client.post(f"{route}?grid_spacing_m=1", json=site).status_code == 422
+            assert client.post(f"{route}?grid_spacing_m=5", json=site).status_code == 422
+        rays = {"site": site, "start_utc": "2026-12-01T00:00:00Z", "end_utc": "2026-12-02T00:00:00Z",
+                "integration_minutes": 60, "index": 0, "grid_spacing_m": 1}
+        assert client.post("/api/terrain/rays", json=rays).status_code == 422
+
 def test_the_limiter_counts_each_visitor_and_route_separately_and_forgets_after_a_minute():
     limiter = RequestLimiter({"POST /api/runs": 2}, window_s=60)
 
