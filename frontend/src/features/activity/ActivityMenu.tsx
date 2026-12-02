@@ -11,15 +11,16 @@ import "./activity.css";
 const receiverShort = { vertical_tracking: "Vertical panel", terrain: "Ground", horizontal: "Flat plate", fixed: "Fixed plane" } as const;
 
 /**
- * The name to show for a run: the visitor's own site, else NASA's reference site at that centre.
- * A run keeps only coordinates, so a site the visitor has since removed shows them instead.
+ * The name to show for a run. A site is the same only when its centre and radius match, since
+ * names are each visitor's own labels: the visitor's site with that centre and radius, else
+ * NASA's reference site at that centre (the radius is shown beside it), else the coordinates.
  */
 function siteName(run: RunStatus, sites: Site[]) {
   const { latitude_deg, longitude_deg, radius_m } = run.plan.site;
   const atCentre = (site: { latitude_deg: number; longitude_deg: number }) =>
     site.latitude_deg === latitude_deg && site.longitude_deg === longitude_deg;
 
-  const saved = sites.find((site) => atCentre(site) && site.radius_m === radius_m) ?? sites.find(atCentre);
+  const saved = sites.find((site) => atCentre(site) && site.radius_m === radius_m);
   if (saved) return saved.name;
 
   const reference = referenceSites.find(atCentre);
@@ -30,7 +31,8 @@ function siteName(run: RunStatus, sites: Site[]) {
 function description(run: RunStatus) {
   const settings = run.plan.settings;
   const receiver = settings ? `${receiverShort[settings.receiver]}${settings.receiver === "terrain" ? "" : ` ${settings.collector_height_m} m`}` : "";
-  return [rangeLabel(run.plan.start_utc, run.plan.end_utc), receiver].filter(Boolean).join(" · ");
+  const radius = `${run.plan.site.radius_m.toLocaleString("en-GB")} m radius`;
+  return [rangeLabel(run.plan.start_utc, run.plan.end_utc), radius, receiver].filter(Boolean).join(" · ");
 }
 
 const stageLabel = { queued: "Queued", running: "Running", paused: "Paused", complete: "Done", failed: "Failed" } as const;
