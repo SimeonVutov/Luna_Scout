@@ -141,7 +141,7 @@ The server runs in public mode (`LUNASCOUT_PUBLIC_MODE=1`, set in `/etc/lunascou
 - **Deleting saved results is turned off.** Results are shared between visitors.
 - **Runs are limited:** at most 35 days, a site radius up to 500 m, a grid spacing of at least 5 m with at most 2,500 grid points per site, a sample every 5 minutes or more and a snapshot every hour or more, and at most 20 visitors' simulations waiting at once. Simulations already covered by stored results do not count, but resuming a paused one does. A busy server answers "try again in a few minutes". The terrain detail, rays and context requests have the same grid limits.
 - **Heavy requests are rate limited** per visitor, counting an IPv6 visitor by its /64 network. Caddy always passes the real address, so one written into a request is ignored. Terrain tiles are limited too, and stop being saved to disk when less than 5 GB is free.
-- **Each visitor sees only their own simulations** in the Activity menu, plus the precomputed ones.
+- **Each visitor sees only their own simulations** in the Activity menu, for the dates they asked for. Work shared behind the scenes, such as another visitor's overlapping dates or the precomputed reference sites, only makes their runs finish sooner. Finished runs can be cleared from the list in that browser; their results stay on the server.
 
 To run privately, remove the `LUNASCOUT_PUBLIC_MODE` line from `/etc/lunascout.env` and run `sudo systemctl restart lunascout-api`.
 

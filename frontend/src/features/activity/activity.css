@@ -192,3 +192,10 @@
   color: #f2a08f;
   background: #3b2a2a;
 }
+
+.activity-runs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}

@@ -5,6 +5,7 @@ import { ago, rangeLabel } from "../results/format";
 import { coordinatesLabel } from "../sites/referenceSites";
 import { RunProgress } from "./RunProgress";
 import type { ApiProblem } from "./useActivity";
+import { isFinished, useClearedRuns } from "./useClearedRuns";
 import "./activity.css";
 
 const receiverShort = { vertical_tracking: "Vertical panel", terrain: "Ground", horizontal: "Flat plate", fixed: "Fixed plane" } as const;
@@ -29,6 +30,9 @@ const developing = import.meta.env.DEV;
 export function ActivityMenu({ list, problem, sites, onOpen }: { list: RunList | null; problem: ApiProblem; sites: Site[]; onOpen: () => void }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const cleared = useClearedRuns();
+  const runs = cleared.shown(list?.runs ?? []);
+  const anyFinished = runs.some(isFinished);
   const active = list?.runs.filter((run) => run.stage === "queued" || run.stage === "running").length ?? 0;
   const workerRunning = list ? list.worker.running : null;
   const unreachable = problem === "unreachable";
@@ -65,10 +69,13 @@ export function ActivityMenu({ list, problem, sites, onOpen }: { list: RunList |
       </section>
       {developing && (problem || workerRunning === false) && <pre className="command">{problem ? "uv run --locked uvicorn lunascout.api.main:app --port 8000" : "uv run --locked lunascout-worker"}</pre>}
 
-      <h3>Simulations</h3>
-      {!list?.runs.length && <p className="result-note">{problem ? (developing ? "Nothing to show until the API is running the latest version." : "Nothing to show while the server is not answering.") : "No simulations yet. Run one from a site."}</p>}
+      <div className="activity-runs-head">
+        <h3>Your simulations</h3>
+        {anyFinished && <button type="button" className="button quiet" onClick={() => cleared.clearFinished(list?.runs ?? [])}>Clear finished</button>}
+      </div>
+      {!runs.length && <p className="result-note">{problem ? (developing ? "Nothing to show until the API is running the latest version." : "Nothing to show while the server is not answering.") : "No simulations to show. Run one from a site."}</p>}
       <ul className="activity-runs">
-        {list?.runs.map((run) => <li key={run.run_id} className={`activity-run ${run.stage}`}>
+        {list && runs.map((run) => <li key={run.run_id} className={`activity-run ${run.stage}`}>
           <div className="activity-run-head">
             <strong>{siteName(run, sites)}</strong>
             <span className={`stage-chip ${run.stage}`}>{stageLabel[run.stage]}</span>
