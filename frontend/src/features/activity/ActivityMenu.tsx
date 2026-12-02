@@ -56,7 +56,8 @@ export function ActivityMenu({ list, problem, sites, onOpen }: { list: RunList |
         <div>
           <strong>{unreachable ? "Cannot reach the API" : outdated ? "The API needs a restart" : workerRunning === null ? "Checking the worker…" : workerRunning ? "Worker running" : "Worker not running"}</strong>
           {!problem && workerRunning && <small>{list?.worker.activity ?? "Idle, waiting for work"}</small>}
-          {!developing && (problem || workerRunning === false) && <small>The server is not answering right now. Try again in a few minutes.</small>}
+          {!developing && problem && <small>The server is not answering right now. Try again in a few minutes.</small>}
+          {!developing && !problem && workerRunning === false && <small>Simulations are paused for a moment and will continue shortly.</small>}
           {developing && unreachable && <small>Start the API from the backend folder:</small>}
           {developing && outdated && <small>It is running, but from before this menu existed. Stop it and start it again:</small>}
           {developing && !problem && workerRunning === false && <small>Start it from the backend folder. If it is already running, it started before the last update, so restart it:</small>}

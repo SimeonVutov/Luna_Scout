@@ -29,9 +29,8 @@ DOMAIN {
 		}
 		reverse_proxy 127.0.0.1:8000 {
 			flush_interval -1
-			# The rate limits count requests per visitor address, so the address the API sees is
-			# always the real one, never one a visitor wrote into the request.
-			header_up X-Forwarded-For {remote_host}
+			# Caddy replaces any X-Forwarded-For a visitor sends with their real address, which the
+			# rate limits rely on, so the header needs no setting here.
 		}
 	}
 
