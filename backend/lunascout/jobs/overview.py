@@ -3,6 +3,8 @@
 
 """A plain-text overview of the worker and every run on the server, for the operator."""
 
+from datetime import timedelta
+
 from ..reference_sites import PRECOMPUTE_OWNER, REFERENCE_SITES
 from .scheduler import RunQueue, RunStatus
 
@@ -30,13 +32,18 @@ def server_overview(queue: RunQueue, *, include_finished: bool = False) -> list[
         lines.append(_run_line(run, worker.run_id, visitors.get(run.run_id, (0, 0)), precomputed))
 
     counts = {stage: sum(run.stage == stage for run in runs) for stage in _ORDER}
-    lines.append(", ".join(f"{count} {stage}" for stage, count in counts.items() if count))
+    summary = ", ".join(f"{count} {stage}" for stage, count in counts.items() if count)
+    # One worker computes the runs in turn, so the work left is the sum of their own estimates.
+    left = sum(run.progress.remaining_s for run in runs if run.progress and run.stage in ("running", "queued"))
+    lines.append(summary + (f" · about {_hours(left)} of work left" if left else ""))
     return lines
 
 
 def _run_line(run: RunStatus, current: str | None, requests: tuple[int, int], precomputed: bool) -> str:
     plan = run.plan
-    dates = f"{plan.start_utc:%Y-%m-%d}..{(plan.end_utc):%Y-%m-%d}"
+    # The end is exclusive (midnight after the last day), so the last day shown is the one before it.
+    last_day = plan.end_utc - timedelta(microseconds=1)
+    dates = f"{plan.start_utc:%Y-%m-%d}..{last_day:%Y-%m-%d}"
     share = run.completed_samples / run.total_samples if run.total_samples else 0
     samples = f"{run.completed_samples}/{run.total_samples} {share:4.0%}"
     left = _hours(run.progress.remaining_s) if run.progress and run.stage in ("running", "queued") else ""
