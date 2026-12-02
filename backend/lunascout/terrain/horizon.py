@@ -117,6 +117,20 @@ def horizon_files(cache_dir: Path, label: str | None) -> list[Path]:
     return found
 
 
+def horizon_labels(cache_dir: Path) -> set[str]:
+    """The site centres that have a saved horizon map, as `site_label` writes them."""
+    labels = set()
+    for path in cache_dir.glob("*.npz"):
+        try:
+            details = path.stat()
+        except OSError:
+            continue
+        label, _ = _map_summary(path, details.st_mtime_ns, details.st_size)
+        if label:
+            labels.add(label)
+    return labels
+
+
 def purge_horizons(cache_dir: Path, label: str) -> int:
     """Delete the cached horizon maps built for one site centre; returns how many files were removed."""
     found = horizon_files(cache_dir, label)

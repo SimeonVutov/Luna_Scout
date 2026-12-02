@@ -51,6 +51,8 @@ def main() -> None:
             _precompute(arguments)
         elif arguments.command == "purge-terrain-gaps":
             _purge_terrain_gaps(arguments)
+        elif arguments.command == "purge-custom-sites":
+            _purge_custom_sites(arguments)
         elif arguments.command == "check-ephemeris":
             if not _check_ephemeris(arguments):
                 sys.exit(1)
@@ -97,6 +99,12 @@ def _argument_parser() -> argparse.ArgumentParser:
         help="Delete the results of site centres whose finest terrain grid has empty cells, so they are recomputed.",
     )
     purge.add_argument("--yes", action="store_true", help="Delete. Without it, only list what would be deleted.")
+
+    custom = commands.add_parser(
+        "purge-custom-sites",
+        help="Delete the results and horizon maps of every site centre that is not a NASA reference site.",
+    )
+    custom.add_argument("--yes", action="store_true", help="Delete. Without it, only list what would be deleted.")
 
     check = commands.add_parser(
         "check-ephemeris",
@@ -327,6 +335,54 @@ def _purge_terrain_gaps(arguments: argparse.Namespace) -> None:
         print(f"Deleted {len(unlabelled)} horizon maps with no site label")
     else:
         print(f"Would delete {len(unlabelled)} horizon maps with no site label")
+        print("Nothing was deleted. Run again with --yes to delete.")
+
+
+def _purge_custom_sites(arguments: argparse.Namespace) -> None:
+    """Delete everything computed for site centres other than NASA's reference sites.
+
+    Returns the server to its reference sites only. The reference sites keep all their runs, of
+    every radius and date range, whoever asked for them. Visitors' own site lists live in their
+    browsers and are not touched; a removed site computes again if someone runs it.
+    """
+    from .jobs.scheduler import RunQueue
+    from .reference_sites import REFERENCE_SITES
+    from .terrain.horizon import horizon_files, horizon_labels, purge_horizons, site_label
+
+    queue = RunQueue(arguments.data_dir)
+    queue.initialize()
+    if arguments.yes and queue.worker_status().running:
+        raise SystemExit("The worker is running. Stop it first (sudo systemctl stop lunascout-worker), then run this again.")
+
+    reference = {site_label(site.latitude_deg, site.longitude_deg) for site in REFERENCE_SITES}
+    cache = arguments.data_dir / "cache" / "horizons"
+    custom = [
+        (latitude_deg, longitude_deg) for latitude_deg, longitude_deg in queue.centres()
+        if site_label(latitude_deg, longitude_deg) not in reference
+    ]
+    # Maps of a custom site whose runs are already gone are found by their label.
+    with_runs = {site_label(latitude_deg, longitude_deg) for latitude_deg, longitude_deg in custom}
+    leftover_maps = sorted(horizon_labels(cache) - reference - with_runs)
+    if not custom and not leftover_maps:
+        print("Every saved result belongs to a reference site. Nothing to delete.")
+        return
+
+    for latitude_deg, longitude_deg in custom:
+        runs = queue.runs_at(latitude_deg, longitude_deg)
+        label = site_label(latitude_deg, longitude_deg)
+        where = f"{latitude_deg:.4f}, {longitude_deg:.4f}"
+        if arguments.yes:
+            print(f"Deleted {queue.purge_runs(runs)} runs and {purge_horizons(cache, label)} horizon maps at {where}")
+        else:
+            print(f"Would delete {len(runs)} runs and {len(horizon_files(cache, label))} horizon maps at {where}")
+
+    for label in leftover_maps:
+        if arguments.yes:
+            print(f"Deleted {purge_horizons(cache, label)} horizon maps left by a removed site at {label}")
+        else:
+            print(f"Would delete {len(horizon_files(cache, label))} horizon maps left by a removed site at {label}")
+
+    if not arguments.yes:
         print("Nothing was deleted. Run again with --yes to delete.")
 
 

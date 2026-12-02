@@ -137,3 +137,39 @@ def test_precomputed_runs_are_kept_six_months_and_runs_visitors_asked_for_stay(t
     remaining = {start for start, plan in months.items() if queue.status(plan.identity()) is not None}
     assert remaining == {date(2026, 4, 1), date(2026, 6, 1), date(2026, 7, 1), date(2026, 11, 1)}
     assert _months_before(date(2027, 3, 15), 6) == date(2026, 9, 1)
+
+
+def test_purging_custom_sites_keeps_only_the_reference_sites(tmp_path, capsys):
+    import argparse
+
+    import numpy as np
+
+    from lunascout.jobs.plan import RunPlan
+    from lunascout.science_cli import _purge_custom_sites
+    from lunascout.simulation.frames import SiteFootprint
+    from lunascout.terrain.horizon import site_label
+
+    queue = RunQueue(tmp_path / "DATA")
+    queue.initialize()
+    reference = REFERENCE_SITES[0]
+    at_reference = _hourly_plan(START, 24)
+    at_reference = RunPlan.model_validate({**at_reference.model_dump(), "site": SiteFootprint(reference.latitude_deg, reference.longitude_deg, 100)})
+    custom = RunPlan.model_validate({**at_reference.model_dump(), "site": SiteFootprint(-89.7734, -158.1669, 100)})
+    queue.submit(at_reference, session="visitor-123")
+    queue.submit(custom, session="visitor-123")
+
+    cache = tmp_path / "DATA" / "cache" / "horizons"
+    cache.mkdir(parents=True)
+    for name, label in (("reference", site_label(reference.latitude_deg, reference.longitude_deg)),
+                        ("custom", site_label(-89.7734, -158.1669)), ("gone", site_label(-88.0, 10.0))):
+        np.savez(cache / f"{name}.npz", site_label=np.array(label), origins_m=np.zeros((1, 3)))
+
+    arguments = argparse.Namespace(data_dir=tmp_path / "DATA", yes=False)
+    _purge_custom_sites(arguments)
+    assert "Nothing was deleted" in capsys.readouterr().out
+    assert queue.status(custom.identity()) is not None
+
+    _purge_custom_sites(argparse.Namespace(data_dir=tmp_path / "DATA", yes=True))
+    assert queue.status(custom.identity()) is None
+    assert queue.status(at_reference.identity()) is not None
+    assert sorted(path.stem for path in cache.glob("*.npz")) == ["reference"]

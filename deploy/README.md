@@ -133,6 +133,19 @@ cli precompute
 
 Check the dry run before the `--yes` one. It should list `-83.9540, 58.8221` (Nobile Rim 2) with a run to delete; if it says there is nothing to delete, stop and check that `/etc/lunascout.env` sets `LUNASCOUT_DATA_DIR`. If `--yes` says the worker is running, wait ten seconds after stopping it and run it again. The deleted reference runs compute again, which takes hours on a small server, and their "Ready" labels return when they finish.
 
+### Keeping only the reference sites
+
+To remove everything computed for sites other than NASA's reference sites, such as test sites, use the `cli` function above:
+
+```sh
+sudo systemctl stop lunascout-worker
+cli purge-custom-sites          # only lists what would be deleted
+cli purge-custom-sites --yes    # deletes it
+sudo systemctl start lunascout-worker
+```
+
+The reference sites keep all their results. Visitors' site lists are kept in their own browsers and are not changed; a removed site computes again if someone runs it.
+
 ## What the public setting does
 
 The server runs in public mode (`LUNASCOUT_PUBLIC_MODE=1`, set in `/etc/lunascout.env`), because anyone on the internet can reach it:
