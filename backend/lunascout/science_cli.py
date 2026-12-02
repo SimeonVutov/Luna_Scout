@@ -347,7 +347,12 @@ def _purge_custom_sites(arguments: argparse.Namespace) -> None:
     """
     from .jobs.scheduler import RunQueue
     from .reference_sites import REFERENCE_SITES
-    from .terrain.horizon import horizon_files, horizon_labels, purge_horizons, site_label
+    from .terrain.horizon import (
+        horizon_files,
+        horizon_labels,
+        purge_horizons,
+        site_label,
+    )
 
     queue = RunQueue(arguments.data_dir)
     queue.initialize()
