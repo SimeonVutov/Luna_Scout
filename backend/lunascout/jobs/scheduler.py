@@ -750,13 +750,13 @@ class RunQueue:
     def list_runs(self, limit: int = 30, *, only_session: str | None = None) -> list[RunStatus]:
         """The most recently submitted runs first, whatever their state.
 
-        With `only_session`, just the runs that session asked for and the background runs, so a
-        public server does not show one visitor's sites to another.
+        With `only_session`, just the runs that session asked for, so a public server shows a
+        visitor neither other visitors' sites nor the precomputed reference sites they never opened.
         """
         visible = "orphaned = 0 AND abandoned = 0"
         parameters: tuple[object, ...] = (limit,)
         if only_session is not None:
-            visible += " AND (background = 1 OR run_id IN (SELECT run_id FROM run_requests WHERE session = ?))"
+            visible += " AND run_id IN (SELECT run_id FROM run_requests WHERE session = ?)"
             parameters = (only_session, limit)
         with self._connection() as db:
             rows = db.execute(

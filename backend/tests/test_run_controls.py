@@ -206,7 +206,7 @@ def test_purging_the_runs_at_a_centre_covers_every_radius_and_the_servers_own_ru
     assert queue.centres() == [there]
 
 
-def test_a_visitor_sees_only_their_own_runs_and_the_background_ones(tmp_path):
+def test_a_visitor_sees_only_the_runs_they_asked_for(tmp_path):
     queue = _queue(tmp_path)
     mine = queue.submit(_hourly_plan(START, 3), session="browser-a").run_id
     theirs = queue.submit(_hourly_plan(START, 4), session="browser-b").run_id
@@ -216,5 +216,6 @@ def test_a_visitor_sees_only_their_own_runs_and_the_background_ones(tmp_path):
     reference = queue.submit(_hourly_plan(START, 6), background=True).run_id
 
     seen = {run.run_id for run in queue.list_runs(only_session="browser-a")}
-    assert seen == {mine, shared.identity(), reference}
+    assert seen == {mine, shared.identity()}
+    assert reference in {run.run_id for run in queue.list_runs()}
     assert theirs in {run.run_id for run in queue.list_runs()}

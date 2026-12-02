@@ -146,8 +146,8 @@ def science_router(data_dir: Path, queue: RunQueue, public: PublicMode = PublicM
     def list_runs(limit: Annotated[int, Query(ge=1, le=100)] = 30, session: Session = None) -> RunList:
         """Recent runs and the worker's state, so the dashboard can show what is happening.
 
-        A public server lists only the caller's own runs and the background ones, and names the
-        run the worker is on only when it is one of those.
+        A public server lists only the runs the caller asked for, and names the run the worker
+        is on only when it is one of those.
         """
         if not public.enabled:
             return RunList(worker=queue.worker_status(), runs=queue.list_runs(limit))
@@ -155,7 +155,9 @@ def science_router(data_dir: Path, queue: RunQueue, public: PublicMode = PublicM
         runs = queue.list_runs(limit, only_session=session or "")
         worker = queue.worker_status()
         if worker.run_id is not None and worker.run_id not in {run.run_id for run in runs}:
-            worker = worker.model_copy(update={"run_id": None, "pid": None, "activity": "Working on another visitor's simulation"})
+            current = queue.status(worker.run_id)
+            doing = "Computing the NASA reference sites in advance" if current and current.background else "Working on another visitor's simulation"
+            worker = worker.model_copy(update={"run_id": None, "pid": None, "activity": doing})
         return RunList(worker=worker, runs=runs)
 
     @router.delete("/runs/site")
