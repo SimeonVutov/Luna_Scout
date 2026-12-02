@@ -1,5 +1,7 @@
 # LunaScout
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24737423.svg)](https://doi.org/10.5281/zenodo.24737423)
+
 **Compare lunar south-pole landing sites and dates by sunlight, power and line of sight to Earth.**
 
 LunaScout is a web application built for the 2026 NASA Space Apps Challenge, *Lunar Landing Site Navigator*. It answers the two questions that decide a south-pole mission: will the lander have power, and can it talk to Earth? It traces real NASA terrain against JPL ephemerides to show, for any site and date range, which ground is lit, when the Sun and Earth rise and set, and how two candidate sites compare.
@@ -248,4 +250,4 @@ Copyright (c) 2026 Simeon Vutov. LunaScout is licensed under the [LunaScout Pers
 - **Keep the notices.** Anyone who passes on LunaScout, or any part of it, must include the [LICENSE](LICENSE) and the `Required Notice` line unchanged.
 - **Hackathon version.** The version created during the NASA Space Apps Challenge 2026 (tag `space-apps-2026`) is also available under the Apache License 2.0, as the challenge requires. Later versions are not.
 
-If you use LunaScout or its results, please cite it. The details are in [CITATION.cff](CITATION.cff), and GitHub shows them under **Cite this repository**. See [NOTICE](NOTICE) for authorship and data credits.
+If you use LunaScout or its results, please cite it: Vutov, S. (2026). *LunaScout* [Software]. Zenodo. https://doi.org/10.5281/zenodo.24737423. The details are in [CITATION.cff](CITATION.cff), and GitHub shows them under **Cite this repository**. See [NOTICE](NOTICE) for authorship and data credits.

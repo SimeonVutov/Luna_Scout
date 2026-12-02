@@ -12,6 +12,14 @@ authors:
   - family-names: Vutov
     given-names: Simeon
     email: simeon32.dev@gmail.com
+doi: 10.5281/zenodo.24737423
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24737423
+    description: All versions of LunaScout (always resolves to the latest).
+  - type: doi
+    value: 10.5281/zenodo.24737424
+    description: LunaScout 1.0.0.
 repository-code: "https://github.com/SimeonVutov/Luna_Scout"
 url: "https://luna-scout.online"
 license-url: "https://github.com/SimeonVutov/Luna_Scout/blob/main/LICENSE"
