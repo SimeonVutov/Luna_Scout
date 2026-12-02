@@ -1,0 +1,22 @@
+/* Copyright (c) 2026 Simeon Vutov */
+/* SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0 */
+
+.credit-line {
+  margin: 24px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--edge);
+  color: var(--muted);
+  font-size: .72rem;
+  line-height: 1.5;
+}
+
+.credit-line a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.credit-line a:hover,
+.credit-line a:focus-visible {
+  color: var(--text-strong);
+}

@@ -4,6 +4,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { RunStatus, Site, SiteSpec } from "../../api/types";
+import { CreditLine } from "../../CreditLine";
 import { Icon } from "../../Icon";
 import { RunProgress } from "../activity/RunProgress";
 import { coordinatesLabel, maximumSiteRadius, referenceGroups } from "./referenceSites";
@@ -140,6 +141,8 @@ export function SitePanel({ sites, selectedId, draft, busy, runs, phases, worker
           })}
         </div>)}
       </details>}
+
+      <CreditLine />
     </aside>
   );
 }
