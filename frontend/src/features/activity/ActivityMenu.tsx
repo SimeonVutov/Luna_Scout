@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RunList, RunStatus, Site } from "../../api/types";
 import { Icon } from "../../Icon";
 import { ago, rangeLabel } from "../results/format";
-import { coordinatesLabel } from "../sites/referenceSites";
+import { coordinatesLabel, referenceSites } from "../sites/referenceSites";
 import { RunProgress } from "./RunProgress";
 import type { ApiProblem } from "./useActivity";
 import { isFinished, useClearedRuns } from "./useClearedRuns";
@@ -10,10 +10,21 @@ import "./activity.css";
 
 const receiverShort = { vertical_tracking: "Vertical panel", terrain: "Ground", horizontal: "Flat plate", fixed: "Fixed plane" } as const;
 
+/**
+ * The name to show for a run: the visitor's own site, else NASA's reference site at that centre.
+ * A run keeps only coordinates, so a site the visitor has since removed shows them instead.
+ */
 function siteName(run: RunStatus, sites: Site[]) {
   const { latitude_deg, longitude_deg, radius_m } = run.plan.site;
-  const saved = sites.find((site) => site.latitude_deg === latitude_deg && site.longitude_deg === longitude_deg && site.radius_m === radius_m);
-  return saved?.name ?? coordinatesLabel(latitude_deg, longitude_deg);
+  const atCentre = (site: { latitude_deg: number; longitude_deg: number }) =>
+    site.latitude_deg === latitude_deg && site.longitude_deg === longitude_deg;
+
+  const saved = sites.find((site) => atCentre(site) && site.radius_m === radius_m) ?? sites.find(atCentre);
+  if (saved) return saved.name;
+
+  const reference = referenceSites.find(atCentre);
+  if (reference) return reference.name;
+  return `Removed site · ${coordinatesLabel(latitude_deg, longitude_deg)}`;
 }
 
 function description(run: RunStatus) {
