@@ -39,4 +39,4 @@ How the run endpoints fit together is explained in [Runs, reuse and the queue](r
 
 ## Public servers
 
-On a public server the site list and deleting saved results are disabled, pause and cancel need a `session`, and heavy routes are rate limited (for example `POST /api/runs` 30 per minute, lookups 120 per minute). Exceeding a limit returns HTTP 429. See [deploy/README.md](../deploy/README.md#what-the-public-setting-does).
+On a public server the site list and deleting saved results are disabled, pause and cancel need a `session`, and heavy routes are rate limited (for example `POST /api/runs` 30 per minute, lookups 120 per minute), `GET /api/runs` lists only the caller's own runs (given by `session`) and the precomputed ones, and the terrain routes refuse grids finer than a run may use. Exceeding a limit returns HTTP 429. See [deploy/README.md](../deploy/README.md#what-the-public-setting-does).
