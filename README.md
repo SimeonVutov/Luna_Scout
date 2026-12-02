@@ -238,3 +238,14 @@ All data comes from NASA.
 - Reference sites: [NASA Lunar Surface Data Book](https://ntrs.nasa.gov/citations/20230007818), Table A2-2
 
 Open-source software: React, Three.js, OpenLayers, Vite, FastAPI, NumPy, Numba, Rasterio and SpiceyPy.
+
+## License and citation
+
+Copyright (c) 2026 Simeon Vutov. LunaScout is licensed under the [LunaScout Personal Use License 1.0.0](LICENSE).
+
+- **Personal use is free:** individual study, research for the benefit of public knowledge, and hobby projects with no commercial aim.
+- **Any other use needs written permission.** This includes use by or for a company, university, research group or student team, and any commercial use. Noncommercial teams can ask for a free license, granted on the condition that they credit LunaScout and its author. Write to simeon32.dev@gmail.com.
+- **Keep the notices.** Anyone who passes on LunaScout, or any part of it, must include the [LICENSE](LICENSE) and the `Required Notice` line unchanged.
+- **Hackathon version.** The version created during the NASA Space Apps Challenge 2026 (tag `space-apps-2026`) is also available under the Apache License 2.0, as the challenge requires. Later versions are not.
+
+If you use LunaScout or its results, please cite it. The details are in [CITATION.cff](CITATION.cff), and GitHub shows them under **Cite this repository**. See [NOTICE](NOTICE) for authorship and data credits.

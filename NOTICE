@@ -65,9 +65,12 @@ LunaScout computes its results from data published by NASA and its partners:
 
   - Lunar Orbiter Laser Altimeter (LOLA) elevation models, NASA Goddard Space
     Flight Center, Planetary Geodesy Data Archive.
+  - Lunar polar illumination, Earth visibility and sky visibility maps, NASA
+    Goddard Space Flight Center, Planetary Geodesy Data Archive.
   - Lunar Reconnaissance Orbiter imagery, served by NASA Moon Trek (NASA Jet
     Propulsion Laboratory).
-  - Diviner Lunar Radiometer Experiment temperature and ice-stability models.
+  - Diviner Polar Resource Product: modelled temperatures and ice-stability
+    depth, NASA Planetary Data System.
   - Planetary ephemerides (DE440) and SPICE kernels, NASA Navigation and
     Ancillary Information Facility (NAIF), Jet Propulsion Laboratory.
 
