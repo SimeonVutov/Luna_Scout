@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { BufferAttribute, BufferGeometry, Mesh, Vector3 } from "three";
 import { CAP_RADIUS_KM, MOON_RADIUS_KM } from "./geodesy";
 import { CELLS, PADDED, SIDE } from "./tile";

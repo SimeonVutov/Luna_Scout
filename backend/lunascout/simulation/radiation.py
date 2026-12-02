@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Direct irradiance from a sampled solar disk and a spherical Earth limb."""
 
 from dataclasses import dataclass

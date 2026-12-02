@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { useEffect, useRef, useState } from "react";
 import { ControlsHint } from "./ControlsHint";
 import type { RayFan, RunStatus, ChosenOptions, Site, SiteContext, SiteMap, SunlightGrid, TimeRange } from "../../api/types";

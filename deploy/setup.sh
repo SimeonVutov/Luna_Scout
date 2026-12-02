@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 # Sets up LunaScout on a fresh Ubuntu 24.04 server, or updates it. Safe to run again.
 #
 #   sudo ./deploy/setup.sh luna-scout.online you@example.org

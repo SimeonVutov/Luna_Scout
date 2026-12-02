@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Protections for a server open to the internet, switched on with LUNASCOUT_PUBLIC_MODE=1.
 
 Anyone who can reach the server can ask it to compute, so a public server limits how large a run

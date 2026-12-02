@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Checks for the 3D view's data: elevation tiles and the centre rays.
 
 The tile and ray tests use the NASA LOLA files and the archived Shackleton ephemeris, and are

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Check the local SPICE positions against JPL Horizons, for the monthly spot-check.
 
 The application computes every position with SPICE. This module asks Horizons for the same

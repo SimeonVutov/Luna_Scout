@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Load south-polar LOLA elevations as aligned lunar terrain surfaces."""
 
 import hashlib

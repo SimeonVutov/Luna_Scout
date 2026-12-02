@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 /** Slope classes shared by the map overlay and its legend. One violet ramp, darker means steeper. */
 export const slopeClasses = [
   { label: "≤ 5°", upTo: 5, color: [214, 196, 247] },

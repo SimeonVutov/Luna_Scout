@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { Site, SiteContext, SiteMap, SlopeGrid, SunlightGrid } from "../../api/types";
 import { bestSpotClass, bestSpotColors } from "./bestSpotColors";
 import { contextColour } from "./contextColors";

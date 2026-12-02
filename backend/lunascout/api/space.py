@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Data for the 3D view: elevation tiles, Sun and Earth positions, and the centre rays."""
 
 import asyncio

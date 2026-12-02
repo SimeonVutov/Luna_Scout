@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """The public server's limits: run size, busy queue, and how fast one visitor may ask."""
 
 from datetime import UTC, datetime, timedelta

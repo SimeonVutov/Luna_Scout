@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """The individual Sun and Earth rays at the site centre, for display in the 3D view.
 
 These are the same rays the simulation traces: the Sun's disk seen from the collector and

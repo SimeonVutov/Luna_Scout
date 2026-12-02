@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 /** A press that moves further than this many pixels is a drag, not a tap. */
 const TAP_SLOP_PX = 5;
 

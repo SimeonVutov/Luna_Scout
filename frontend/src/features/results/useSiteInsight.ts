@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { useEffect, useState } from "react";
 import { siteInsight } from "../../api/client";
 import type { ChosenOptions, SiteInsight, SiteSpec } from "../../api/types";

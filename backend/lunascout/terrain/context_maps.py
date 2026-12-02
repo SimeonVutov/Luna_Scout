@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """NASA long-term context maps sampled over a landing site.
 
 These are Goddard (PGDA) maps of the south polar region: the average share of time a point

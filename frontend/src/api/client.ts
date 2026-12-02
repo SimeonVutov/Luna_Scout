@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { Coverage, FramePayload, Reading, RunList, RunLookup, RunRequest, RunStatus, RunRays, SimulationOptions, Site, SiteContext, SiteIce, SiteMap, SiteInsight, SiteRays, SiteSpec, SkyBatch, TimeRange } from "./types";
 import { browserSession } from "./session";
 

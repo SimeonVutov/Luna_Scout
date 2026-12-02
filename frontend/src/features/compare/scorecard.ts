@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { Bounds, PeriodSummary, SiteContext, SiteExtremes, SiteIceSummary, SiteInsight, SiteMap } from "../../api/types";
 import { bound, decimal, energy, longestLabel, middle, wholePercent } from "../results/format";
 import { depthLabel, kelvin, share, shallowestIceLabel } from "../results/iceFormat";

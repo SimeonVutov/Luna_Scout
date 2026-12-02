@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "../../Icon";
 import { allLayers, layerLabel } from "./mapLayers";

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """How long each kind of simulation work takes on this server, learned from the work itself.
 
 The worker records how long every stage of every run took: loading a site's terrain, tracing

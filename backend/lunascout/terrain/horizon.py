@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Precomputed terrain horizons that replace most per-timestamp terrain traces.
 
 For every receiver the horizon map stores the highest terrain elevation angle in

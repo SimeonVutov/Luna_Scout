@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Sun and Earth positions seen from the Moon, computed locally with NASA NAIF SPICE.
 
 The positions come from JPL's DE440 planetary ephemeris (NAIF kernel `de440s.bsp`) and are

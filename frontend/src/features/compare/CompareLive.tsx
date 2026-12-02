@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { lazy, Suspense, useState } from "react";
 import type { Reading, RunStatus, ChosenOptions, Site, SiteContext, SiteInsight, SiteMap, SunlightGrid, TimeRange } from "../../api/types";
 import { Icon } from "../../Icon";

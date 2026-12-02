@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { RunProgress, RunStatus, StageKey, StageProgress } from "../../api/types";
 
 /** A stage as drawn: its share of the bar and how much of it is filled. */

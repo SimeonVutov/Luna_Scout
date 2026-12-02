@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Diviner's modelled temperatures and ice-stability depth for one site."""
 
 from math import cos, radians, sin

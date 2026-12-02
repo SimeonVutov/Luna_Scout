@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { Group, Vector3 } from "three";
 import type { BufferAttribute, PerspectiveCamera } from "three";
 import { CAP_LATITUDE_DEG, MOON_RADIUS_KM, POLAR_HALF_EXTENT_KM, unitToPolar } from "./geodesy";

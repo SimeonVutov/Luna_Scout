@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { useEffect, useRef, useState } from "react";
 import { runRays, siteRays } from "../../api/client";
 import { resolveOptions } from "../settings/gridSpacing";

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Run controls act on one browser's request, cancelling deletes nothing, and overlaps compute once."""
 
 from datetime import UTC, datetime, timedelta

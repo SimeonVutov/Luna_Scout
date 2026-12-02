@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { addProjection, get as getProjection } from "ol/proj";
 import Projection from "ol/proj/Projection";
 import { register } from "ol/proj/proj4";

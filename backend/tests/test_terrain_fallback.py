@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Where a fine terrain grid has no data, the coarser grid under it answers instead.
 
 A 5 m LOLA tile reprojected onto the south-polar grid leaves empty cells along its sides, where the

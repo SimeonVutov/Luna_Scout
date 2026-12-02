@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Precomputing NASA's reference sites while the server is idle, and reporting how far they are ready.
 
 Precomputed runs use the website's default settings and a 500 m radius. A visitor who adds a

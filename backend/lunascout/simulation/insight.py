@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Static facts about a site's terrain: data detail, slope statistics and the skyline.
 
 Nothing here depends on time. The Sun and Earth move across the skyline; the terrain does not.

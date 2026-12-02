@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { CameraRig } from "./cameraRig";
 
 /** Arrow keys move the view this many pixels' worth per press, or more with Shift held. */

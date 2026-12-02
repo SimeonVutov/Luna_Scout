@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 /**
  * Footprints of NASA's 5 m LOLA elevation grids, in south-polar stereographic metres
  * (west, south, east, north). Everything inside 80°S has 80 m data and the rest to 60°S has 240 m.

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { Vector3 } from "three";
 import type { PerspectiveCamera } from "three";
 import type { SiteSpec } from "../../api/types";

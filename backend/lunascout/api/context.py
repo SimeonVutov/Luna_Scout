@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """NASA long-term context maps for a site, as a grid for drawing and as summary numbers."""
 
 import logging

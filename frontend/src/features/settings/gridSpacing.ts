@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { ChosenOptions, SimulationOptions } from "../../api/types";
 
 /** The finest and coarsest automatic grid spacing, and the step it is rounded to, in metres. */

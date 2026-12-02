@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { Color, DoubleSide, ShaderMaterial, Vector3, Vector4 } from "three";
 import type { Texture } from "three";
 import { CAP_LATITUDE_DEG, MOON_RADIUS_KM } from "./geodesy";

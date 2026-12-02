@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cancelRun, lookupRun, pauseRun, prioritizeRuns, resumeRun, runEvents, runSnapshot, runStatus, submitRun } from "../../api/client";
 import type { ChosenOptions, FramePayload, RunStatus, Site, TimeRange } from "../../api/types";

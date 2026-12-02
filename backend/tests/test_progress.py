@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Progress estimates: the learned cost model, the stages of a run, and time shared with other runs."""
 
 from datetime import UTC, datetime

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Diviner's modelled temperatures and ice-stability depth for a landing site.
 
 NASA's Diviner Polar Resource Product (PDS data set LRO-L-DLRE-5-PRP-V2.0) models the first

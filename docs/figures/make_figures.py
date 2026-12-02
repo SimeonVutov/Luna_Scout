@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Draws the figures used by the documentation in docs/images.
 
 Run from the repository root:  uv run --with matplotlib --with numpy docs/figures/make_figures.py

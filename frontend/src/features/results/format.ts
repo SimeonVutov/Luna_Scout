@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { Bounds, LongestWindow, Visibility, VisibilityWindow } from "../../api/types";
 import { clockLabel, dateLabel } from "../timeline/time";
 

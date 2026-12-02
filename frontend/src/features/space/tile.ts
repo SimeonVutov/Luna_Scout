@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { Vector3 } from "three";
 import type { BufferGeometry, Mesh, ShaderMaterial } from "three";
 import { footprints5m } from "../globe/terrainCoverage";

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { Reading, RunStatus, SiteInsight, Visibility } from "../../api/types";
 import { bound, countdown, decimal, earthLabel, energy, longestLabel, ratio, sunLabel, windowTime } from "./format";
 import { detailLabel, terrainQuality } from "./TerrainSection";

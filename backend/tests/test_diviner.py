@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Diviner polar table: the fixed-width parser and the per-site numbers worked out by hand."""
 
 from math import cos, radians, sin

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { MapLayer } from "../results/mapLayers";
 
 /** What the 3D view draws. Shared between the two panes of a comparison so they always match. */

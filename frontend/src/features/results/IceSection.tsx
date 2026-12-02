@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { decimal } from "./format";
 import { depthLabel, kelvin, MODEL_DEPTH_M, share, shallowestIceLabel } from "./iceFormat";
 import type { IceState } from "./useSiteIce";

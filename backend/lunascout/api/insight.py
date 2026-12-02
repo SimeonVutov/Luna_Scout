@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Terrain insight for a site: data detail, slope and skyline, computed on request and cached."""
 
 from collections import OrderedDict

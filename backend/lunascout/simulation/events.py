@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Sun and Earth visibility windows at the site-centre instruments, timed to the second.
 
 The run's area metrics are sampled at the integration cadence (15 min by default).

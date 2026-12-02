@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """File checksums that survive restarts.
 
 Run identities include the checksum of every NASA input file, about 1 GB in all. Hashing them

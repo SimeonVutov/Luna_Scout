@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { RunStatus, Site, SiteSpec } from "../../api/types";

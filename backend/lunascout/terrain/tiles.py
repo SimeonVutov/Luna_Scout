@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Elevation tiles for the 3D view, cut from the NASA LOLA grids.
 
 Tiles follow the south-polar tile grid of NASA Moon Trek's imagery, so a tile and its

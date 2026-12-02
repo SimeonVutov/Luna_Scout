@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """How each point of a site fares over a whole run: its longest day and night, and how much of the time it sees the Sun and Earth.
 
 The run saves one result grid per snapshot. Going through them in time order gives, for every

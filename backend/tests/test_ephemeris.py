@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """SPICE positions stay within 1 km of the JPL Horizons positions the application used before."""
 
 from datetime import datetime

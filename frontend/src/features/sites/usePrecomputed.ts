@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { useEffect, useState } from "react";
 import { precomputedCoverage } from "../../api/client";
 import type { ChosenOptions, Coverage, SimulationOptions, SiteSpec } from "../../api/types";

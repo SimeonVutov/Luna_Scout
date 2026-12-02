@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """NASA's candidate landing sites, as the website lists them, for precomputing their results.
 
 The list and the default settings must match the website exactly (`referenceSites.ts` and

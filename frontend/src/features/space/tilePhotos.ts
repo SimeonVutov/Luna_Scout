@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { Texture, Vector4 } from "three";
 import { ImageryCache, globalBase, polarBase, polarDetail } from "./imagery";
 import type { ImageryLayer } from "./imagery";

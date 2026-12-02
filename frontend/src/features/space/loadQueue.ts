@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 /** A job waiting to load. Lower `priority` loads sooner; `stale` jobs are dropped unstarted. */
 type Job = {
   priority: number;

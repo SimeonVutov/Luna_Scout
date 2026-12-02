@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { register } from "ol/proj/proj4";
 import Static from "ol/source/ImageStatic";
 import proj4 from "proj4";

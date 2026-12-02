@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Essential checks for hit distances, horizon maps and centre event windows.
 
 A synthetic wall gives exactly known geometry. The last test uses the NASA LOLA

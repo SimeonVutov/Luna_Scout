@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """The stages a run goes through, how far each is, and how long the rest should take.
 
 A run passes up to four stages:

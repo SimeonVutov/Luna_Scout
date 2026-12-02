@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """A smaller site reuses the horizon map of a larger one at the same centre, with identical results."""
 
 from datetime import UTC, datetime

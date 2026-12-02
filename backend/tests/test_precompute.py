@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Precomputed reference sites: they match the website, wait behind visitors, and are cleaned up."""
 
 import json

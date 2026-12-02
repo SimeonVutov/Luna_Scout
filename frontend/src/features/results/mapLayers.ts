@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 /** What can be drawn on the ground of a site, in the flat map and in the 3D view. */
 export type MapLayer =
   | "none" | "sunlight" | "earth" | "slope"

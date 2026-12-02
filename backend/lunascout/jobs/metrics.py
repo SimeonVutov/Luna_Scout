@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Time integration over known samples, and Sun and Earth visibility windows."""
 
 from collections.abc import Iterator, Sequence

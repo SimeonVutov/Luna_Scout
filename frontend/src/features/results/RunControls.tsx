@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { RunStatus } from "../../api/types";
 import { runShare } from "../progress/progressModel";
 import { wholePercent } from "./format";

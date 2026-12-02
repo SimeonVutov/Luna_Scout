@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 /**
  * The LunaScout mark: a crescent moon lit from the south-west on a dark tile. The same drawing is
  * the favicon (public/favicon.svg).

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Ray intersections with a triangulated elevation grid on the lunar sphere."""
 
 from math import atan2, cos, floor, inf, pi, sin, sqrt

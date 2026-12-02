@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { SiteInsight, TerrainSummary } from "../../api/types";
 import { decimal, wholePercent } from "./format";
 

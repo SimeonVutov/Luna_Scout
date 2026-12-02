@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import type { Reading, RunStatus, ChosenOptions, Site, SiteInsight, TimeRange } from "../../api/types";
 import { coordinatesLabel } from "../sites/referenceSites";
 import { clockLabel, dateLabel } from "../timeline/time";

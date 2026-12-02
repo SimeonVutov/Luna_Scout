@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { useState } from "react";
 import type { PeriodSummary, Reading, RunStatus, Site, SiteContext, SiteInsight, SiteMap, TimeRange } from "../../api/types";
 import type { IceState } from "../results/useSiteIce";

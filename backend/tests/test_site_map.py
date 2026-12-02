@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Per-point longest day and night, time shares and good-area numbers, on a timeline worked out by hand."""
 
 import numpy as np

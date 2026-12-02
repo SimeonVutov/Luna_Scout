@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { MultiLineString } from "ol/geom";
 import { circular } from "ol/geom/Polygon";
 import type { SiteSpec } from "../../api/types";

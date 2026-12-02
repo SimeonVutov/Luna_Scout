@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Simeon Vutov
+// SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 import { useRef, useState } from "react";
 import { errorText } from "../../api/errorText";
 import { lookupRun } from "../../api/client";

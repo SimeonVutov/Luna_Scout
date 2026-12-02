@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
 """Coordinate conventions shared by ephemerides, terrain, and ray tracing."""
 
 from dataclasses import dataclass
