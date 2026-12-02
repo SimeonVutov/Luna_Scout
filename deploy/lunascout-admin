@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Simeon Vutov
+# SPDX-License-Identifier: LicenseRef-LunaScout-Personal-Use-1.0.0
+
+# Runs the LunaScout command-line tool as the service account, with the server's settings.
+# setup.sh installs it as /usr/local/bin/lunascout-admin. For example:
+#   lunascout-admin status                  the worker and every unfinished run
+#   lunascout-admin status --all            finished and failed runs as well
+#   watch -n 10 lunascout-admin status      the same, refreshed every 10 seconds
+#   lunascout-admin --help                  every command
+set -euo pipefail
+
+exec sudo -u lunascout bash -c \
+  'cd /srv/lunascout/app/backend && set -a && . /etc/lunascout.env && set +a && exec .venv/bin/lunascout-science "$@"' \
+  lunascout-science "$@"

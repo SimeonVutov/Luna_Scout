@@ -92,6 +92,8 @@ echo "==> Services"
 cp "$APP/deploy/lunascout-api.service" "$APP/deploy/lunascout-worker.service" \
   "$APP/deploy/lunascout-ephemeris-check.service" "$APP/deploy/lunascout-ephemeris-check.timer" \
   "$APP/deploy/lunascout-precompute.service" "$APP/deploy/lunascout-precompute.timer" /etc/systemd/system/
+# A short command for the operator: lunascout-admin status, purge-custom-sites, and the rest.
+install -m 755 "$APP/deploy/lunascout-admin" /usr/local/bin/lunascout-admin
 sed "s/DOMAIN/$DOMAIN/g" "$APP/deploy/Caddyfile" > /etc/caddy/Caddyfile
 # Stop here rather than restart Caddy with a broken file, which would take the site down.
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile

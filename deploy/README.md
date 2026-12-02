@@ -107,6 +107,18 @@ sudo systemctl start lunascout-ephemeris-check
 systemctl list-timers lunascout-ephemeris-check.timer
 ```
 
+## Seeing what the server is doing
+
+`setup.sh` installs `lunascout-admin`, which runs the command-line tool with the server's settings:
+
+```sh
+lunascout-admin status                  # the worker and every unfinished run
+lunascout-admin status --all            # finished and failed runs as well
+watch -n 10 lunascout-admin status      # refreshed every 10 seconds; Ctrl+C to leave
+```
+
+Each line shows the run, its site (named when it is a reference site), radius, dates, stage, samples done and the estimated time left, and who wants it: the precompute, visitors' browsers, or both. The run the worker is on is marked with `*`. Visitors' own site names stay in their browsers, so their sites show as coordinates.
+
 ## Updating
 
 Push your changes to GitHub, then on the server:
@@ -122,25 +134,24 @@ It pulls the new code, rebuilds the website and restarts the services. Saved res
 Results computed before the fix are unresolved around a few 5 m tiles, Nobile Rim 2's among them. After updating, delete them and queue the reference sites again:
 
 ```sh
-cli() { sudo -u lunascout bash -c 'cd /srv/lunascout/app/backend && set -a && . /etc/lunascout.env && .venv/bin/lunascout-science "$@"' cli "$@"; }
 sudo systemctl stop lunascout-worker
-cli purge-terrain-gaps          # only lists what would be deleted
-cli purge-terrain-gaps --yes    # deletes it
+lunascout-admin purge-terrain-gaps          # only lists what would be deleted
+lunascout-admin purge-terrain-gaps --yes    # deletes it
 sudo systemctl start lunascout-worker
 sudo systemctl restart lunascout-api
-cli precompute
+lunascout-admin precompute
 ```
 
 Check the dry run before the `--yes` one. It should list `-83.9540, 58.8221` (Nobile Rim 2) with a run to delete; if it says there is nothing to delete, stop and check that `/etc/lunascout.env` sets `LUNASCOUT_DATA_DIR`. If `--yes` says the worker is running, wait ten seconds after stopping it and run it again. The deleted reference runs compute again, which takes hours on a small server, and their "Ready" labels return when they finish.
 
 ### Keeping only the reference sites
 
-To remove everything computed for sites other than NASA's reference sites, such as test sites, use the `cli` function above:
+To remove everything computed for sites other than NASA's reference sites, such as test sites, use `lunascout-admin`:
 
 ```sh
 sudo systemctl stop lunascout-worker
-cli purge-custom-sites          # only lists what would be deleted
-cli purge-custom-sites --yes    # deletes it
+lunascout-admin purge-custom-sites          # only lists what would be deleted
+lunascout-admin purge-custom-sites --yes    # deletes it
 sudo systemctl start lunascout-worker
 ```
 
