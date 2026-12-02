@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: >-
+  If you use LunaScout or its results, please cite it as below.
+type: software
+title: "LunaScout: Landing Site Illumination and Earth Visibility Analysis for the Lunar South Pole"
+abstract: >-
+  LunaScout evaluates candidate landing sites near the lunar south pole. It
+  traces sunlight and Earth line of sight over NASA LOLA terrain using JPL
+  DE440 ephemerides, and reports per-site illumination, solar energy, Earth
+  visibility, terrain slope and modelled ice stability over a chosen period.
+authors:
+  - family-names: Vutov
+    given-names: Simeon
+    email: simeon32.dev@gmail.com
+repository-code: "https://github.com/SimeonVutov/Luna_Scout"
+url: "https://luna-scout.online"
+license-url: "https://github.com/SimeonVutov/Luna_Scout/blob/main/LICENSE"
+version: "1.0.0"
+date-released: "2026-12-02"
+keywords:
+  - Moon
+  - lunar south pole
+  - landing site selection
+  - illumination
+  - Earth visibility
+  - LOLA
+  - SPICE
