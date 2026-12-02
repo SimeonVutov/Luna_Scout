@@ -222,3 +222,29 @@ def test_a_visitor_sees_only_the_runs_they_asked_for(tmp_path):
     assert seen == {mine, shared.identity()}
     assert reference in {run.run_id for run in queue.list_runs()}
     assert theirs in {run.run_id for run in queue.list_runs()}
+
+
+def test_the_operator_overview_names_runs_and_says_who_wants_them(tmp_path):
+    from lunascout.jobs.overview import server_overview
+
+    queue = _queue(tmp_path)
+    visitors = _hourly_plan(START, 3)
+    queue.submit(visitors, session="browser-a")
+    queue.submit(visitors, session="browser-b")
+    queue.pause(visitors.identity(), "browser-b")
+    reference = _hourly_plan(START, 6)
+    queue.submit(reference, session="precompute", background=True)
+    queue.submit(reference, session="browser-c")
+    finished = _hourly_plan(START, 4)
+    queue.submit(finished, session="browser-a")
+    _compute_all(queue, finished)
+    queue.complete(finished.identity(), integrate([_reading(START, "clear", 1, 1000), _reading(START + timedelta(hours=4), "clear", 1, 1000)]))
+
+    lines = server_overview(queue)
+    text = "\n".join(lines)
+    assert lines[0].startswith("Worker: NOT RUNNING")
+    assert "Shackleton Rim" in text  # the test plans sit at the Shackleton Rim reference centre
+    assert "2 visitors (1 paused)" in text
+    assert "precompute + 1 visitor" in text
+    assert finished.identity()[:8] not in text
+    assert finished.identity()[:8] in "\n".join(server_overview(queue, include_finished=True))

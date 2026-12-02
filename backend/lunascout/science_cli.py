@@ -56,6 +56,8 @@ def main() -> None:
             _purge_terrain_gaps(arguments)
         elif arguments.command == "purge-custom-sites":
             _purge_custom_sites(arguments)
+        elif arguments.command == "status":
+            _print_status(arguments)
         elif arguments.command == "check-ephemeris":
             if not _check_ephemeris(arguments):
                 sys.exit(1)
@@ -102,6 +104,9 @@ def _argument_parser() -> argparse.ArgumentParser:
         help="Delete the results of site centres whose finest terrain grid has empty cells, so they are recomputed.",
     )
     purge.add_argument("--yes", action="store_true", help="Delete. Without it, only list what would be deleted.")
+
+    status = commands.add_parser("status", help="Show the worker and the runs on this server.")
+    status.add_argument("--all", action="store_true", help="Also list finished and failed runs.")
 
     custom = commands.add_parser(
         "purge-custom-sites",
@@ -339,6 +344,17 @@ def _purge_terrain_gaps(arguments: argparse.Namespace) -> None:
     else:
         print(f"Would delete {len(unlabelled)} horizon maps with no site label")
         print("Nothing was deleted. Run again with --yes to delete.")
+
+
+def _print_status(arguments: argparse.Namespace) -> None:
+    from .jobs.overview import server_overview
+    from .jobs.scheduler import RunQueue
+
+    if not (arguments.data_dir / "runs" / "queue.sqlite3").is_file():
+        print("No run queue yet in this data directory.")
+        return
+    for line in server_overview(RunQueue(arguments.data_dir), include_finished=arguments.all):
+        print(line)
 
 
 def _purge_custom_sites(arguments: argparse.Namespace) -> None:

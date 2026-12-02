@@ -742,6 +742,18 @@ class RunQueue:
             row = self._find(db, run_id)
         return ProgressState.from_dict(json.loads(row["progress"] or "{}")) if row is not None else ProgressState()
 
+    def request_counts(self, excluding: str | None = None) -> dict[str, tuple[int, int]]:
+        """For each run, how many sessions want it and how many paused it, leaving out `excluding`."""
+        with self._connection() as db:
+            rows = db.execute(
+                """
+                SELECT run_id, COUNT(*) - SUM(paused), SUM(paused) FROM run_requests
+                WHERE session IS NOT ? GROUP BY run_id
+                """,
+                (excluding,),
+            ).fetchall()
+        return {row[0]: (int(row[1]), int(row[2])) for row in rows}
+
     def unfinished_count(self) -> int:
         """How many visitors' runs are waiting or running. Precomputed runs are not counted."""
         with self._connection() as db:
