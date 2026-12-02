@@ -6,6 +6,7 @@
 import argparse
 import logging
 import os
+import signal
 import sqlite3
 from datetime import datetime, timedelta
 from functools import lru_cache
@@ -280,6 +281,9 @@ def main() -> None:
         logger.info("Removed %d kept runs of sites that were deleted more than %s ago.", removed, KEPT_RESULTS_LIFETIME)
     worker = Worker(args.data_dir, queue)
     lock = FileLock(queue.directory / "worker.lock", timeout=0)
+    # systemd stops the service with SIGTERM. Handled like Ctrl+C, it ends the loop through the
+    # cleanup below, so the queue shows the worker stopped at once rather than after its timeout.
+    signal.signal(signal.SIGTERM, _stop_on_signal)
     stop_beating = Event()
     owns_lock = False
     try:
@@ -329,6 +333,10 @@ def main() -> None:
         if owns_lock:
             stop_beating.set()
             queue.stop_beating()
+
+
+def _stop_on_signal(signum: int, frame: object) -> None:
+    raise KeyboardInterrupt
 
 
 if __name__ == "__main__":

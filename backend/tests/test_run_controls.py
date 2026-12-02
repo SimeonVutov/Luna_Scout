@@ -248,3 +248,33 @@ def test_the_operator_overview_names_runs_and_says_who_wants_them(tmp_path):
     assert "precompute + 1 visitor" in text
     assert finished.identity()[:8] not in text
     assert finished.identity()[:8] in "\n".join(server_overview(queue, include_finished=True))
+
+
+def test_stopping_the_worker_with_sigterm_marks_it_stopped_at_once(tmp_path):
+    import os
+    import signal
+    import subprocess
+    import sys
+    import time
+    from pathlib import Path
+
+    worker = Path(sys.executable).parent / "lunascout-worker"
+    if not worker.is_file():
+        pytest.skip("The lunascout-worker script is not installed.")
+
+    queue = _queue(tmp_path)
+    child = subprocess.Popen([str(worker)], env={**os.environ, "LUNASCOUT_DATA_DIR": str(tmp_path)},
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        deadline = time.monotonic() + 30
+        while not queue.worker_status().running and time.monotonic() < deadline:
+            time.sleep(0.2)
+        assert queue.worker_status().running
+
+        # systemd stops a service with SIGTERM.
+        child.send_signal(signal.SIGTERM)
+        assert child.wait(timeout=20) == 0
+        assert not queue.worker_status().running
+    finally:
+        if child.poll() is None:
+            child.kill()
