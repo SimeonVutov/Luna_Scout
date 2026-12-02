@@ -1,0 +1,80 @@
+LunaScout
+Copyright (c) 2026 Simeon Vutov
+https://github.com/SimeonVutov/Luna_Scout
+
+Required Notice: Copyright (c) 2026 Simeon Vutov (https://github.com/SimeonVutov/Luna_Scout)
+
+
+Authorship
+----------
+
+LunaScout was designed and implemented by Simeon Vutov, who is the sole author
+of its source code, documentation, tests and deployment configuration, and the
+sole holder of their copyright.
+
+The initial concept was developed by Simeon Vutov and Todor Bayasliev during
+the NASA Space Apps Challenge 2026.
+
+
+License
+-------
+
+LunaScout is licensed under the LunaScout Personal Use License 1.0.0, set out
+in the LICENSE file.
+
+Personal use is free of charge. This covers individual study, research for the
+benefit of public knowledge, hobby projects and similar uses without any
+anticipated commercial application.
+
+Any other use requires prior written permission from the author. This includes
+use by or on behalf of a company, university, research group, student team or
+other organization, and any commercial use. Noncommercial organizations, such
+as university and student teams, may request a free license, granted on the
+condition that LunaScout and its author are credited in their work. Commercial
+licenses are available on request.
+
+Requests: Simeon Vutov <simeon32.dev@gmail.com>
+
+Anyone who distributes LunaScout, or any part of it, must include the LICENSE
+file and every line beginning with "Required Notice:", unchanged.
+
+
+Version created for the NASA Space Apps Challenge 2026
+-------------------------------------------------------
+
+The version created during the NASA Space Apps Challenge 2026, marked by the
+Git tag "space-apps-2026", is also available under the Apache License,
+Version 2.0, as the challenge's participant terms require. The text of that
+license is in LICENSES/Apache-2.0.txt. This applies to that tagged version
+only; all later versions are licensed under the LunaScout Personal Use
+License 1.0.0 alone.
+
+
+Citation
+--------
+
+Please cite LunaScout in any report, paper, thesis, presentation or project
+that uses it or its results. Citation details are in CITATION.cff, and GitHub
+shows them under "Cite this repository".
+
+
+Data and third-party software
+-----------------------------
+
+LunaScout computes its results from data published by NASA and its partners:
+
+  - Lunar Orbiter Laser Altimeter (LOLA) elevation models, NASA Goddard Space
+    Flight Center, Planetary Geodesy Data Archive.
+  - Lunar Reconnaissance Orbiter imagery, served by NASA Moon Trek (NASA Jet
+    Propulsion Laboratory).
+  - Diviner Lunar Radiometer Experiment temperature and ice-stability models.
+  - Planetary ephemerides (DE440) and SPICE kernels, NASA Navigation and
+    Ancillary Information Facility (NAIF), Jet Propulsion Laboratory.
+
+These data remain subject to their providers' terms and are not covered by
+the LunaScout license. LunaScout is an independent project. It is not
+affiliated with or endorsed by NASA.
+
+The third-party libraries LunaScout depends on are distributed under their own
+licenses, which are listed in backend/uv.lock and frontend/package-lock.json
+and included in each package.
